@@ -439,7 +439,7 @@ details[open] summary::before{transform:rotate(90deg)}
       <button class="theme-btn" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
         <span id="themeIcon">🌙</span>
       </button>
-      <a href="/writing-portfolio/docs/stale-step-finder" class="hdr-link">
+      <a href="/writing-portfolio/docs/stale-step-finder/intro" class="hdr-link">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 12L6 8l4-4"/></svg>
         How it works
       </a>
@@ -459,7 +459,7 @@ details[open] summary::before{transform:rotate(90deg)}
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l8 5.5-8 5.5V2.5z"/></svg>
         Try with a sample
       </button>
-      <a href="/writing-portfolio/docs/stale-step-finder" class="btn btn-ghost btn-sm">Learn more</a>
+      <a href="/writing-portfolio/docs/stale-step-finder/intro" class="btn btn-ghost btn-sm">Learn more</a>
     </div>
   </div>
 
@@ -488,7 +488,7 @@ details[open] summary::before{transform:rotate(90deg)}
               <input type="url" id="yt" placeholder="https://www.youtube.com/watch?v=…">
             </div>
             <div id="workerNoticeYt" class="notice notice-warn" hidden>
-              Auto-fetch requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">Setup instructions →</a>
+              Auto-fetch requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder/architecture#cloudflare-worker-workerjs" target="_blank">Setup instructions →</a>
             </div>
             <div class="notice notice-info">
               Works for videos with manually uploaded captions. Auto-generated captions are not accessible server-side. If this tab fails, download the captions from YouTube ("…" → "Show transcript") and use the Manual tab.
@@ -558,7 +558,7 @@ details[open] summary::before{transform:rotate(90deg)}
               <div style="font-size:.72rem;color:var(--subtle);margin-top:.3rem">Without a date, uses the most recent Wayback Machine snapshot.</div>
             </div>
             <div id="workerNoticeUrl" class="notice notice-warn" hidden>
-              Public URL fetching requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">Setup instructions →</a>
+              Public URL fetching requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder/architecture#cloudflare-worker-workerjs" target="_blank">Setup instructions →</a>
             </div>
             <div class="notice notice-info">
               Fetches each page and uses the Wayback Machine for older snapshots. Add one URL per doc page the video covers.
@@ -609,7 +609,7 @@ details[open] summary::before{transform:rotate(90deg)}
 
 <footer class="site-footer">
   Built by <a href="/writing-portfolio/">Jagadisha V</a> &mdash;
-  <a href="/writing-portfolio/docs/stale-step-finder">read how it was built</a>
+  <a href="/writing-portfolio/docs/stale-step-finder/build-notes">read how it was built</a>
 </footer>
 
 <script>
@@ -914,7 +914,7 @@ $('run').onclick = async () => {
     if (ytTab) {
       const ytUrl = $('yt').value.trim();
       if (!ytUrl) { renderError('Add a YouTube URL.'); return; }
-      if (!WORKER_URL) { renderError('YouTube auto-fetch requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">setup instructions</a>.'); return; }
+      if (!WORKER_URL) { renderError('YouTube auto-fetch requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder/architecture#cloudflare-worker-workerjs" target="_blank">setup instructions</a>.'); return; }
       const { vtt, videoId: vid } = await fetchTranscript(ytUrl);
       captionText = vtt;
       videoId = vid;
@@ -940,7 +940,7 @@ $('run').onclick = async () => {
     } else if (urlTab) {
       const purls = [...document.querySelectorAll('#urlList input[type=url]')].map(i => i.value.trim()).filter(Boolean);
       if (!purls.length) { renderError('Add at least one public URL.'); return; }
-      if (!WORKER_URL) { renderError('Public URL fetching requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">setup instructions</a>.'); return; }
+      if (!WORKER_URL) { renderError('Public URL fetching requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder/architecture#cloudflare-worker-workerjs" target="_blank">setup instructions</a>.'); return; }
       ({ docs, notes, identifiedDocs } = await fromPublicUrl(purls, $('purldate').value));
     } else {
       docs = [{ name: 'Pasted docs', old: $('o').value, now: $('n').value }];

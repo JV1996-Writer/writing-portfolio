@@ -11,12 +11,40 @@
  *   3. wrangler deploy worker.js --name stale-step-finder
  *
  * Free tier: 100,000 requests / day — enough for personal portfolio use.
+ *
+ * Security:
+ *   Requests are restricted to origins in ALLOWED_ORIGINS below.
+ *   This prevents casual abuse of the proxy by third parties who find
+ *   the Worker URL in the tool's source code. The Referer header can be
+ *   spoofed in server-to-server calls, so this is not a hard security
+ *   boundary — it raises the bar for casual/automated misuse rather than
+ *   blocking a determined attacker. The SSRF protection in handleProxy
+ *   is the actual hard limit on what the proxy can reach.
  */
+
+const ALLOWED_ORIGINS = [
+  'https://jv1996-writer.github.io',
+  'http://localhost:3000',
+  'http://localhost:3001',
+];
 
 export default {
   async fetch(request) {
+    const origin = request.headers.get('Origin') || '';
+    const referer = request.headers.get('Referer') || '';
+
+    // Allow preflight from any origin so the browser CORS handshake works,
+    // then validate the actual request below.
     if (request.method === 'OPTIONS') {
       return corsOk('', 204);
+    }
+
+    // Check that the request comes from the portfolio domain or localhost.
+    // We check both Origin (set by browsers on cross-origin XHR/fetch) and
+    // Referer (fallback for environments that don't send Origin).
+    const allowed = ALLOWED_ORIGINS.some(o => origin.startsWith(o) || referer.startsWith(o));
+    if (!allowed) {
+      return corsJson({ error: 'Requests are only accepted from the Stale Step Finder portfolio tool.' }, 403);
     }
 
     const url = new URL(request.url);

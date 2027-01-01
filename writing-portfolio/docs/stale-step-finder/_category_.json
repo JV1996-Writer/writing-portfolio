@@ -1,0 +1,9 @@
+{
+  "label": "Stale Step Finder",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "title": "Stale Step Finder",
+    "description": "A browser tool that cross-references video captions against documentation and flags every timestamp where a step no longer matches. Free to run, no server, no sign-up."
+  }
+}
