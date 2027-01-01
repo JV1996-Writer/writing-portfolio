@@ -153,6 +153,7 @@ presets: [
         },
         style: 'dark',
         items: [
+        /* ── Left nav ── */
         {
           type: 'dropdown',
           label: 'Docs',
@@ -164,7 +165,7 @@ presets: [
             },
             {
               label: 'Stale Step Finder',
-              to: '/docs/stale-step-finder',
+              to: '/docs/stale-step-finder/intro',
             },
           ],
         },
@@ -184,11 +185,6 @@ presets: [
           ],
         },
         {
-          href: '/writing-portfolio/tools/video-doc-checker.html',
-          label: 'Stale Step Finder',
-          position: 'left',
-        },
-        {
           to: '/blog',
           label: 'Blog',
           position: 'left',
@@ -198,23 +194,31 @@ presets: [
           label: 'Release Notes',
           position: 'left',
         },
+        /* ── Right nav ── */
         {
-          href: 'mailto:jagadishv333@gmail.com',
-          label: 'Email',
+          type: 'html',
           position: 'right',
-          className: 'email-link',
+          value: '<a href="/writing-portfolio/tools/video-doc-checker.html" class="navbar-try-btn">Try it Free</a>',
         },
         {
-          href: 'https://www.linkedin.com/in/jagadisha-v-8b1848166',
-          label: 'LinkedIn',
+          type: 'dropdown',
+          label: 'Contact',
           position: 'right',
-          className: 'linkedin-link',
-        },
-        {
-          href: 'https://github.com/JV1996-Writer/writing-portfolio',
-          label: 'GitHub',
-          position: 'right',
-          className: 'github-link',
+          className: 'contact-dropdown',
+          items: [
+            {
+              label: '✉ Email',
+              href: 'mailto:jagadishv333@gmail.com',
+            },
+            {
+              label: 'in LinkedIn',
+              href: 'https://www.linkedin.com/in/jagadisha-v-8b1848166',
+            },
+            {
+              label: '⌥ GitHub',
+              href: 'https://github.com/JV1996-Writer',
+            },
+          ],
         },
       ],
       },
