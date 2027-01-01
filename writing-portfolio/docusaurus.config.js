@@ -33,6 +33,19 @@ presets: [
       docs: {
         sidebarPath: './sidebars.js',
         editUrl: 'https://github.com/JV1996-Writer/writing-portfolio/tree/main/',
+        lastVersion: 'current',
+        versions: {
+          current: {
+            label: 'Latest',
+            badge: false,
+          },
+          '2.0': {
+            label: '2.0',
+          },
+          '1.0': {
+            label: '1.0',
+          },
+        },
       },
       blog: {
         showReadingTime: true,
@@ -146,12 +159,8 @@ presets: [
           position: 'left',
           items: [
             {
-              label: 'DX Audit',
-              to: '/docs/dx-audit',
-            },
-            {
-              label: 'GEO',
-              to: '/docs/geo-guide',
+              label: 'ShopFlow API Guides',
+              to: '/docs/shopflow-guides/whats-new',
             },
             {
               label: 'Stale Step Finder',
@@ -175,24 +184,19 @@ presets: [
           ],
         },
         {
-          type: 'dropdown',
-          label: 'Tools',
+          href: '/writing-portfolio/tools/video-doc-checker.html',
+          label: 'Stale Step Finder',
           position: 'left',
-          items: [
-            {
-              label: 'Stale Step Finder',
-              href: '/writing-portfolio/tools/video-doc-checker.html',
-            },
-          ],
+        },
+        {
+          to: '/blog',
+          label: 'Blog',
+          position: 'left',
         },
         {
           to: '/release-notes',
           label: 'Release Notes',
           position: 'left',
-        },
-        {
-          type: 'docsVersionDropdown',
-          position: 'right',
         },
         {
           href: 'mailto:jagadishv333@gmail.com',
@@ -233,16 +237,21 @@ presets: [
                 href: '/writing-portfolio/tools/video-doc-checker.html',
               },
               {
+                label: 'Release Notes',
+                to: '/release-notes',
+              },
+            ],
+          },
+          {
+            title: 'Blog',
+            items: [
+              {
                 label: 'DX Audit',
-                to: '/docs/dx-audit',
+                to: '/blog/dx-audit',
               },
               {
                 label: 'GEO Guide',
-                to: '/docs/geo-guide',
-              },
-              {
-                label: 'Release Notes',
-                to: '/release-notes',
+                to: '/blog/geo-guide',
               },
             ],
           },

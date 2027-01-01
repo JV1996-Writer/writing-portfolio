@@ -1,19 +1,19 @@
-facebook:
-  label: Facebook
-  permalink: /facebook
-  description: Facebook tag description
+dx:
+  label: DX Audit
+  permalink: /dx-audit
+  description: Developer Experience audits and API documentation analysis.
 
-hello:
-  label: Hello
-  permalink: /hello
-  description: Hello tag description
+geo:
+  label: GEO
+  permalink: /geo
+  description: Generative Engine Optimisation for documentation.
 
-docusaurus:
-  label: Docusaurus
-  permalink: /docusaurus
-  description: Docusaurus tag description
+api-docs:
+  label: API Documentation
+  permalink: /api-documentation
+  description: API documentation design, structure, and best practices.
 
-hola:
-  label: Hola
-  permalink: /hola
-  description: Hola tag description
+documentation-engineering:
+  label: Documentation Engineering
+  permalink: /documentation-engineering
+  description: Tools, processes, and systems for technical documentation at scale.

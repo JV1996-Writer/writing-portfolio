@@ -85,7 +85,7 @@ const portfolio = [
       'A structured Developer Experience audit comparing four major API documentation platforms across 6 pillars — Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals. Includes actionable improvement proposals for SumoLogic.',
     tags: ['Developer Experience', 'DX Audit', 'API Docs'],
     links: [
-      { label: '📖 Read Article', to: '/docs/dx-audit' },
+      { label: '📖 Read Article', to: '/blog/dx-audit' },
     ],
     badge: 'Portfolio Piece #3',
     soon: false,
@@ -96,7 +96,7 @@ const portfolio = [
       'Learn how to optimise your API documentation for AI citation using Generative Engine Optimisation (GEO) principles. Covers BLUF writing, FAQ schema, question-style headings, and structured metadata.',
     tags: ['GEO', 'AI', 'SEO', 'Documentation Engineering'],
     links: [
-      { label: '📖 Read Article', to: '/docs/geo-guide' },
+      { label: '📖 Read Article', to: '/blog/geo-guide' },
     ],
     badge: 'Portfolio Piece #4',
     soon: false,
@@ -133,7 +133,7 @@ function HeroBanner() {
             <Link className={styles.btnPrimary} to="/api">
               View ShopFlow API Docs
             </Link>
-            <Link className={styles.btnSecondary} to="/docs/dx-audit">
+            <Link className={styles.btnSecondary} to="/blog">
               Browse Portfolio
             </Link>
           </div>

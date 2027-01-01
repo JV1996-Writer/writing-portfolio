@@ -1,9 +1,10 @@
 ---
-title: DX Audit
-description: "A structured Developer Experience audit comparing Stripe, GitHub, Twilio, and SumoLogic API documentation across six pillars: Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals. Includes actionable improvement proposals."
-keywords: [DX audit, API documentation, Developer Experience, Stripe, GitHub, Twilio, SumoLogic, OpenAPI, documentation engineering]
-tags: [DX, API, Audit, Documentation Engineering]
-custom_edit_url: null
+slug: dx-audit
+title: "DX Audit: Stripe, GitHub, Twilio, and SumoLogic"
+description: "A structured Developer Experience audit comparing Stripe, GitHub, Twilio, and SumoLogic API documentation across six pillars: Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals."
+authors: [jagadisha]
+tags: [dx, api-docs, documentation-engineering]
+keywords: [DX audit, API documentation, Developer Experience, Stripe, GitHub, Twilio, SumoLogic, documentation engineering]
 head:
   - tagName: script
     attributes:
@@ -42,31 +43,7 @@ head:
             "name": "What is the most common weakness across all four API documentation sites?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Error documentation is the universal weak point, averaging just 2.75/5 across all four platforms. No platform delivers truly strong, case-specific error documentation at the endpoint level. This represents a significant opportunity for Documentation Engineers who specialise in developer-facing error recovery content."
-            }
-          }
-          {
-            "@type": "Question",
-            "name": "What are the biggest gaps in SumoLogic API documentation?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "SumoLogic scores 1/5 on Trust Signals as API release notes are buried inside general docs release notes rather than surfaced on the API reference page. Error documentation scores 2/5 with no case-specific errors per endpoint. These are the two highest-priority improvement areas."
-            }
-          }
-          {
-            "@type": "Question",
-            "name": "How to perform a DX audit on your own API documentation?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Use the six-pillar framework from this audit: score Onboarding, Navigation, Code Samples, Error Documentation, Consistency, and Trust Signals each score 1-5. Compare against industry benchmarks: Stripe (4.0), GitHub (3.8), and SumoLogic (3.2). Identify your lowest-scoring pillar and address it first for the highest impact"
-            }
-          }
-          {
-            "@type": "Question",
-            "name": "Why did Twilio score so low in this DX audit?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Twilio scored 2.8/5 primarily due to poor onboarding (1/5) and navigation (1/5). APIs are listed under every product instead of a dedicated reference section, thus creating severe cognitive load. This triggered the Trust Cascade Effect, negatively impacting perception of all other pillars."
+              "text": "Error documentation is the universal weak point, averaging just 2.75/5 across all four platforms. No platform delivers truly strong, case-specific error documentation at the endpoint level."
             }
           }
         ]
@@ -76,6 +53,8 @@ head:
 This audit evaluates the API documentation of four platforms: **Stripe, GitHub, Twilio, and SumoLogic**, using a structured six-pillar Developer Experience framework. Each pillar is scored 1 to 5 to surface where friction exists, what each platform does well, and where targeted improvements deliver the most value for developers integrating an API for the first time.
 
 The audit takes the perspective of a developer, not a writer. It prioritises the first 30 minutes of an integration attempt: authentication, the first successful request, and error recovery, because that window determines whether a developer continues or abandons the integration. SumoLogic receives the most detailed improvement proposals, as it represents the documentation environment closest to real-world day-to-day work.
+
+<!--truncate-->
 
 ## What is a DX Audit and why does it matter?
 
@@ -128,21 +107,21 @@ Twilio's audit revealed an important DX phenomenon, calling it the Trust Cascade
 
 This finding has a direct implication, navigation, and onboarding must be solved first, because they set the emotional baseline for the entire developer experience. Twilio tried to differentiate itself with a unique layout structure, but consistency with industry-standard doc site conventions matters. Developers build muscle memory across platforms. Breaking that pattern creates friction.
 
-### How can Twillo improve thier API documentation?
+### How can Twilio improve their API documentation?
 
 - Redesign navigation to separate API reference from product guides.
 - Create a dedicated quickstart page with a clear entry point from the homepage.
 - Follow established documentation layout conventions rather than reinventing structure.
 
-## Hows does Sumo Logic perform in a DX audit?
+## How does Sumo Logic perform in a DX audit?
 
-### What does SumoLogic do right in API doumentation?
+### What does SumoLogic do right in API documentation?
 
 SumoLogic's navigation is the strongest of all four platforms reviewed, earning a 4/5. The decision to open the API reference (Swagger page) in a new tab while keeping the documentation tab intact is a thoughtful UX decision that enables seamless cross-referencing. The quickstart content is clean, minimal, and doesn't overwhelm new developers. Consistency across the docs site is strong.
 
-###  Where SumoLogic API documentation fall short?
+### Where does SumoLogic API documentation fall short?
 
-The most critical gap is Trust Signals scoring 1/5. API release notes exist but are buried inside the general docs release notes rather than being surfaced on the API reference page itself. This represents no continuous, structured API changelog. Updates appear random and infrequent, which erodes developer trust in the accuracy of the documentation. Code samples use placeholder dummy data rather than realistic, use-case oriented examples which helps in reducing their practical value. No multi-langauge code support.
+The most critical gap is Trust Signals scoring 1/5. API release notes exist but are buried inside the general docs release notes rather than being surfaced on the API reference page itself. This represents no continuous, structured API changelog. Updates appear random and infrequent, which erodes developer trust in the accuracy of the documentation. Code samples use placeholder dummy data rather than realistic, use-case oriented examples which helps in reducing their practical value. No multi-language code support.
 
 ### How can Sumo Logic improve their API documentation?
 
@@ -150,21 +129,21 @@ The most critical gap is Trust Signals scoring 1/5. API release notes exist but 
 
 * **Error Documentation**. Expand the existing standalone error doc to include case-specific errors per endpoint, a suggested fix for each error code, and an example error response in JSON format.
 
-* **Code Samples**. Replace placeholder dummy data with realistic, use-case oriented examples drawn from common SumoLogic monitoring and log query scenarios. Add support for at least two to three programming languages. 
+* **Code Samples**. Replace placeholder dummy data with realistic, use-case oriented examples drawn from common SumoLogic monitoring and log query scenarios. Add support for at least two to three programming languages.
 
 ## What are the key findings from this DX audit?
 
 * **Error documentation is an industry-wide gap**. Across all four platforms, error documentation averaged just 2.75/5. No platform delivers truly strong, case-specific error documentation at the endpoint level. This represents a significant opportunity for Documentation Engineers who specialise in developer-facing error recovery content.
 
-* **Consistency is universally strong**. All four platforms score 4–5 on consistency, suggesting that style guides and design systems are well established across the industry. The gap isn't in how docs look, it's in how complete and useful they're.
+* **Consistency is universally strong**. All four platforms score 4-5 on consistency, suggesting that style guides and design systems are well established across the industry. The gap isn't in how docs look, it's in how complete and useful they're.
 
-* **The Trust Cascade Effect**. Twilio demonstrates that poor onboarding and navigation can poison developer perception of everything else, including content that's genuinely good. First impressions in documentation aren't cosmetic instead they're foundational to the entire developer experience.
+* **The Trust Cascade Effect**. Twilio demonstrates that poor onboarding and navigation can poison developer perception of everything else, including content that's genuinely good. First impressions in documentation aren't cosmetic, they're foundational to the entire developer experience.
 
 * **The ideal API docs site**. No single platform excels at everything. The ideal API documentation experience would combine Stripe's structure and code samples, GitHub's changelog and upgrade guides, Twilio's error documentation depth, and SumoLogic's navigation and cross-reference UX.
 
 ## What conclusions can we draw from auditing these four APIs?
 
-DX auditing is one of the most powerful tools in a Documentation Engineer's toolkit. Following the five pillars: Time to First Hellow World (TTFHW), Discoverability, Cognitive Load, Error Recovery, and Trust & Accuracy it provides a repeatable framework for evaluating any API documentation site and producing specific, prioritised, and actionable recommendations.
+DX auditing is one of the most powerful tools in a Documentation Engineer's toolkit. Following the six pillars: Onboarding, Navigation, Code Samples, Error Documentation, Consistency, and Trust Signals, it provides a repeatable framework for evaluating any API documentation site and producing specific, prioritised, and actionable recommendations.
 
 ## Frequently asked questions
 
@@ -175,7 +154,7 @@ A DX audit is a structured evaluation of API documentation quality across six pi
 Stripe scored highest with 4.0/5, earning top marks for code samples and consistency. It remains the industry gold standard for API documentation despite minor gaps in error documentation and changelog depth.
 
 ### Why did Twilio score so low in this DX audit?
-Twilio scored 2.8/5 primarily due to poor onboarding (1/5) and navigation (1/5). APIs are listed under every product instead of a dedicated reference section, thus creating severe cognitive load. This triggered the Trust Cascade Effect, negatively impacting perception of all other pillars.
+Twilio scored 2.8/5 primarily due to poor onboarding (1/5) and navigation (1/5). APIs are listed under every product instead of a dedicated reference section, creating severe cognitive load. This triggered the Trust Cascade Effect, negatively impacting perception of all other pillars.
 
 ### What is the Trust Cascade Effect in API documentation?
 The Trust Cascade Effect occurs when poor onboarding or navigation causes developers to lose trust early, poisoning their perception of even well-executed sections like error documentation. Twilio demonstrates this despite scoring 4/5 on error docs, developers rarely reach that content due to navigation failure.
@@ -184,7 +163,7 @@ The Trust Cascade Effect occurs when poor onboarding or navigation causes develo
 SumoLogic scores 1/5 on Trust Signals as API release notes are buried inside general docs release notes rather than surfaced on the API reference page. Error documentation scores 2/5 with no case-specific errors per endpoint. These are the two highest-priority improvement areas.
 
 ### What is the most common weakness across all four API documentation sites?
-Error documentation is the universal weak point, averaging just 2.75/5 across all four platforms. No platform delivers truly strong, case-specific error documentation at the endpoint level. This represents a significant opportunity for Documentation Engineers who specialise in developer-facing error recovery content.
+Error documentation is the universal weak point, averaging just 2.75/5 across all four platforms. No platform delivers truly strong, case-specific error documentation at the endpoint level.
 
 ### How to perform a DX audit on your own API documentation?
-Use the six-pillar framework from this audit: score Onboarding, Navigation, Code Samples, Error Documentation, Consistency, and Trust Signals each score 1-5. Compare against industry benchmarks: Stripe (4.0), GitHub (3.8), and SumoLogic (3.2). Identify your lowest-scoring pillar and address it first for the highest impact.
+Use the six-pillar framework from this audit: score Onboarding, Navigation, Code Samples, Error Documentation, Consistency, and Trust Signals each 1-5. Compare against industry benchmarks: Stripe (4.0), GitHub (3.8), and SumoLogic (3.2). Identify your lowest-scoring pillar and address it first for the highest impact.
