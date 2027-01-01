@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stale Step Finder | Jagadisha V</title>
+<style>
+:root{color-scheme:light;--bg:#f2f6f7;--card:#fff;--ink:#10252c;--mute:#52686f;--line:#d3e0e3;--accent:#0a6c74;--on:#fff;--flag:#ffe08a;--flagink:#332600}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e171a;--card:#152227;--ink:#e7f0f2;--mute:#9fb4bb;--line:#2b3f45;--accent:#5fd0d3;--on:#052527;--flag:#665000;--flagink:#fff3c4}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:40px 18px}
+h1{font-size:clamp(1.8rem,6vw,2.5rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:0 0 12px}p{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+label{display:block;font-weight:600;margin-top:12px}
+input:not([type=file]),textarea,select{width:100%;margin-top:5px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{height:150px;font:13px/1.5 ui-monospace,monospace}
+input[type=file]{display:block;margin:6px 0;max-width:100%;font-size:13px}
+button{padding:10px 18px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);font:600 .95rem system-ui;cursor:pointer}
+button.main,.tabs button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+summary{cursor:pointer;color:var(--accent);margin-top:12px}
+#out{margin-top:22px;scroll-margin-top:12px}
+.hit{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.hit b{font:700 1.05rem ui-monospace,monospace}.hit select{width:auto;display:block;margin-top:10px}
+mark{background:var(--flag);color:var(--flagink);padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Find the outdated steps in your tutorial video</h1>
+<p>See which timestamps mention names your docs no longer use. Free, and your pasted files are checked in your browser.</p>
+<button id="sample">Try with a sample</button>
+<section class="card"><h2>1. Add your video captions</h2>
+<label for="c">Captions (.srt or .vtt)</label><input type="file" data-for="c" accept=".srt,.vtt" aria-label="Upload captions"><textarea id="c" placeholder="Upload a file or paste captions with timestamps"></textarea>
+<details><summary>Add links (optional)</summary>
+<label for="u">Captions link</label><input type="url" id="u" placeholder="https://.../captions.vtt">
+<label for="v">YouTube video link, to make timestamps clickable</label><input type="url" id="v" placeholder="https://www.youtube.com/watch?v=..."></details>
+</section>
+<section class="card"><h2>2. Choose your docs</h2>
+<div class="tabs"><button id="tg" aria-pressed="true">GitHub folder</button><button id="tp" aria-pressed="false">Old and new files</button></div>
+<div id="pg"><label for="g">Public repo or docs folder link</label><input type="url" id="g" placeholder="https://github.com/owner/repo/tree/main/docs">
+<label for="d">Video recorded on</label><input type="date" id="d"></div>
+<div id="pp" hidden><label for="o">Docs when recorded</label><input type="file" data-for="o" accept=".md,.mdx,.txt" multiple aria-label="Upload old docs"><textarea id="o" placeholder="Markdown, with button and menu names in **bold**"></textarea>
+<label for="n">Docs today</label><input type="file" data-for="n" accept=".md,.mdx,.txt" multiple aria-label="Upload current docs"><textarea id="n" placeholder="The latest version of the same docs"></textarea></div>
+</section>
+<div class="row"><button class="main" id="run">Run check</button><button id="csv" hidden>Download report (CSV)</button></div>
+<div id="out" aria-live="polite"></div>
+<details class="card"><summary>How it works and its limits</summary><p>It finds names in <strong>bold</strong> or <code>code</code> that were removed from the docs and searches the captions for them. With GitHub, it checks changed docs where the captions mention at least two old names. It matches text, not AI, and cannot see the screen. Check every result.</p></details>
+<p>Built by Jagadisha V, technical writer.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rx=t=>new RegExp('(?<![\\p{L}\\p{N}])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ +/g,'\\s+')+'(?![\\p{L}\\p{N}])','iu');
+const terms=d=>new Map([...d.matchAll(/\*\*([^*\n]+)\*\*|`([^`\n]+)`/g)].map(m=>(m[1]||m[2]).trim().replace(/[.:,]$/,'')).filter(t=>t.length>1).map(t=>[t.toLowerCase(),t]));
+const cues=s=>s.replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));return i<0?null:{at:l[i].split('-->')[0].trim().split(/[.,]/)[0],text:l.slice(i+1).join(' ').replace(/<[^>]+>/g,'')}}).filter(Boolean);
+const words=l=>new Set(l.replace(/\*\*[^*]+\*\*|`[^`]+`/g,' ').toLowerCase().match(/\p{L}+/gu)||[]);
+// Suggest the new name from the most similar line in the new doc
+function suggest(t,oldDoc,newDoc,added){
+ const line=oldDoc.split('\n').find(l=>terms(l).has(t.toLowerCase()));
+ if(!line)return'';
+ const a=words(line);let best='',score=0.49;
+ for(const l of newDoc.split('\n')){
+  const name=[...terms(l)].find(([k])=>added.has(k));
+  if(!name)continue;
+  const b=words(l),same=[...a].filter(w=>b.has(w)).length,s=same/(new Set([...a,...b]).size||1);
+  if(s>score){score=s;best=name[1]}
+ }
+ return best;
+}
+function check(c,docs){
+ const out=[];
+ for(const d of docs){
+  const o=terms(d.old),n=terms(d.now);
+  const added=new Set([...n.keys()].filter(k=>!o.has(k)));
+  for(const [k,t] of o){
+   if(n.has(k))continue;
+   const s=suggest(t,d.old,d.now,added);
+   for(const q of c)if(rx(t).test(q.text))out.push({at:q.at,text:q.text,term:t,new:s,doc:d.name,link:d.link||''});
+  }
+ }
+ return out.sort((a,b)=>a.at.localeCompare(b.at));
+}
+async function getJSON(u){
+ const r=await fetch(u);
+ if(!r.ok)throw Error(r.status==403||r.status==429?'GitHub request limit reached. Try again in an hour.':'Could not read that repo. Check that the link is public.');
+ return r.json();
+}
+async function fromRepo(url,date,c){
+ const m=url.match(/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^\/]+)\/?(.*?))?\/?$/);
+ if(!m)throw Error('That is not a GitHub repo link.');
+ const [,own,repo,branch='HEAD',dir='']=m,api=`https://api.github.com/repos/${own}/${repo}`;
+ const before=await getJSON(`${api}/commits?sha=${branch}&until=${date}T23:59:59Z&per_page=1`);
+ if(!before.length)throw Error('The repo has no commits on or before that date.');
+ const oldSha=before[0].sha,then=await getJSON(`${api}/git/trees/${oldSha}?recursive=1`),now=await getJSON(`${api}/git/trees/${branch}?recursive=1`);
+ const cur=new Map(now.tree.map(f=>[f.path,f.sha]));
+ let changed=then.tree.filter(f=>/\.mdx?$/.test(f.path)&&(!dir||f.path.startsWith(decodeURIComponent(dir)+'/'))&&cur.get(f.path)!==f.sha);
+ const notes=[];
+ if(then.truncated||now.truncated)notes.push('The repo is very large, so some files were not listed.');
+ if(changed.length>300){notes.push(`${changed.length} docs changed. Only 300 were checked, so link a smaller folder.`);changed=changed.slice(0,300)}
+ const raw=async(ref,p)=>{const r=await fetch(`https://raw.githubusercontent.com/${own}/${repo}/${ref}/${p.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw Error('Could not download a doc. Try again.');return r.text()};
+ const said=c.map(q=>q.text).join(' '),docs=[];
+ for(let i=0;i<changed.length;i+=10){
+  $('out').textContent=`Checking docs ${i+1} of ${changed.length}...`;
+  await Promise.all(changed.slice(i,i+10).map(async f=>{
+   const old=await raw(oldSha,f.path);
+   if([...terms(old).values()].filter(t=>rx(t).test(said)).length<2)return;
+   const gone=!cur.has(f.path);
+   docs.push({name:f.path+(gone?' (moved or deleted)':''),old,now:gone?'':await raw(branch,f.path),link:`https://github.com/${own}/${repo}/blob/${gone?oldSha:branch}/${f.path}`});
+  }));
+ }
+ return {docs,notes};
+}
+let rows=[];
+const yt=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/)||[])[1];
+const secs=t=>t.split(':').reduce((a,x)=>a*60+ +x,0);
+document.querySelectorAll('input[type=file]').forEach(f=>f.onchange=async()=>{$(f.dataset.for).value=(await Promise.all([...f.files].map(x=>x.text()))).join('\n\n');$('out').textContent=''});
+$('run').onclick=async()=>{
+ const say=t=>$('out').textContent=t;
+ $('csv').hidden=true;rows=[];$('run').disabled=true;
+ try{
+  const link=$('u').value.trim(),id=yt($('v').value),repo=$('pg').hidden?'':$('g').value.trim();
+  if(!$('pg').hidden&&!repo)return say('Add a GitHub link, or switch to Old and new files.');
+  if($('v').value.trim()&&!id)return say('That is not a YouTube link. Correct it or leave it empty.');
+  if(link){const r=await fetch(link).catch(()=>null);if(!r||!r.ok)return say('Could not read that captions link. Upload the file instead.');$('c').value=await r.text()}
+  const c=cues($('c').value);
+  if(!c.length)return say('No timestamps found. Add captions in .srt or .vtt format.');
+  let docs=[{name:'Pasted docs',old:$('o').value,now:$('n').value}],notes=[];
+  if(repo){
+   if(!$('d').value)return say('Add the date the video was recorded.');
+   ({docs,notes}=await fromRepo(repo,$('d').value,c));
+  }
+  rows=check(c,docs).map(r=>({...r,status:'To review'}));
+  $('out').innerHTML=`<h2>${rows.length} finding${rows.length==1?'':'s'} to review</h2>`+notes.map(n=>`<p>${esc(n)}</p>`).join('')+(rows.length?'':'<p>No removed names were found in the captions. This does not prove the video is up to date.</p>')+rows.map((r,i)=>`<div class="hit"><b>${id?`<a style="color:var(--accent)" target="_blank" rel="noopener" href="https://youtu.be/${id}?t=${secs(r.at)}">${esc(r.at)}</a>`:esc(r.at)}</b> ${esc(r.text)}<br><mark>${esc(r.term)}</mark> was removed${r.new?`. It may now be <strong>${esc(r.new)}</strong>`:''}<br>${r.link?`<a style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(r.link)}">${esc(r.doc)}</a>`:esc(r.doc)}<br><select data-i="${i}" aria-label="Status"><option>To review</option><option>Needs re-recording</option><option>False alarm</option></select></div>`).join('');
+  $('csv').hidden=!rows.length;
+  $('out').scrollIntoView({behavior:'smooth'});
+ }catch(e){say(e.message)}finally{$('run').disabled=false}
+};
+$('out').onchange=e=>{if(e.target.dataset.i)rows[e.target.dataset.i].status=e.target.value};
+$('csv').onclick=()=>{
+ const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+ const keys=['at','text','term','new','doc','link','status'];
+ const csv=[['Timestamp','Caption','Removed name','Suggested name','Doc','Doc link','Status'],...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='video-check-report.csv';a.click();
+};
+function tab(git){$('pg').hidden=!git;$('pp').hidden=git;$('tg').setAttribute('aria-pressed',git);$('tp').setAttribute('aria-pressed',!git)}
+$('tg').onclick=()=>tab(true);$('tp').onclick=()=>tab(false);
+$('sample').onclick=()=>{
+ $('u').value=$('v').value='';tab(false);
+ $('c').value='1\n00:00:12,000 --> 00:00:17,000\nClick Create Report and give it a name.';
+ $('o').value='1. Open **Reports**.\n2. Click **Create Report**.';
+ $('n').value='1. Open **Reports**.\n2. Click **Add New**.';
+ $('run').click();
+};
+</script>
+</body>
+</html>

@@ -171,6 +171,17 @@ presets: [
           position: 'left',
         },
         {
+          type: 'dropdown',
+          label: 'Tools',
+          position: 'left',
+          items: [
+            {
+              label: 'Stale Step Finder',
+              to: '/docs/stale-step-finder',
+            },
+          ],
+        },
+        {
           type: 'docsVersionDropdown',
           position: 'right',
         },
