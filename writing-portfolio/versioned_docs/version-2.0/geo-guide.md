@@ -1,5 +1,5 @@
 ---
-title: GEO Guide—Optimising API Documentation for AI Citation
+title: GEO Guide
 description: Learn how to optimise your API documentation for AI citation using Generative Engine Optimisation (GEO) principles. Covers BLUF writing, FAQ schema, question-style headings, and structured metadata.
 keywords: [GEO, Generative Engine Optimisation, API documentation, AI citation, FAQ schema, documentation engineering, Perplexity, ChatGPT]
 tags: [GEO, AI, Documentation Engineering, SEO]
@@ -34,7 +34,7 @@ head:
             "name": "What is BLUF writing and why does it matter for GEO?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "BLUF stands for Bottom Line Up Front — answering the question in the very first sentence before providing context. AI models prefer content that delivers the answer immediately, making BLUF-style writing significantly more likely to be cited."
+              "text": "BLUF stands for Bottom Line Up Front: answering the question in the very first sentence before providing context. AI models prefer content that delivers the answer immediately, making BLUF-style writing significantly more likely to be cited."
             }
           },
           {
@@ -65,6 +65,10 @@ head:
       }
 ---
 
+Search rankings are no longer the only way developers discover API documentation. AI tools like ChatGPT, Perplexity, and Google Gemini now answer technical questions directly, and the documentation they cite gains significant visibility with no additional click required. This guide covers **Generative Engine Optimisation (GEO)**: the practice of structuring documentation so AI models can find, parse, and cite it accurately.
+
+The techniques here apply to any documentation site but are demonstrated against the ShopFlow API portfolio. Each section explains the principle, shows a before-and-after example, and includes the schema or metadata change needed to implement it.
+
 ## What is Generative Engine Optimisation (GEO)?
 
 GEO is the practice of optimising documentation so AI tools like ChatGPT, Perplexity, and Google Gemini **cite your content** in their answers. Unlike SEO which targets search engine rankings, GEO targets AI citation frequency.
@@ -89,11 +93,11 @@ Developers are increasingly skipping Google entirely and asking AI directly:
 2025 → Ask Perplexity → cited answer → trust the source
 ```
 
-If your API docs are not optimised for AI citation — they become invisible to a growing segment of developers.
+If your API docs are not optimised for AI citation, they become invisible to a growing segment of developers.
 
 ## What are the five GEO principles for API documentation?
 
-### Principle 1 — Answer first (BLUF)
+### Principle 1: Answer first (BLUF)
 
 BLUF stands for **Bottom Line Up Front**. Answer the question in the very first sentence before providing any context.
 ```
@@ -104,7 +108,7 @@ GEO style:
 "Use the limit and offset parameters to paginate results. Example: GET /products?limit=20&offset=40"
 ```
 
-### Principle 2 — One page, one question
+### Principle 2: One page, one question
 
 Each documentation page should answer one clear question completely. Avoid combining multiple concepts on a single page.
 ```Example
@@ -114,7 +118,7 @@ Each documentation page should answer one clear question completely. Avoid combi
 "What error codes does the API return?"
 ```
 
-### Principle 3 — Question-style headings
+### Principle 3: Question-style headings
 
 Rewrite H2 and H3 headings as questions developers actually ask AI tools.
 ```
@@ -128,11 +132,11 @@ Rewrite H2 and H3 headings as questions developers actually ask AI tools.
 "What do ShopFlow API error codes mean?"
 ```
 
-### Principle 4 — Add FAQ sections
+### Principle 4: Add FAQ sections
 
 Every major documentation page should end with an FAQ section. These are the highest-value content blocks for AI citation.
 
-### Principle 5 — Structured metadata and schema markup
+### Principle 5: Structured metadata and schema markup
 
 Add proper meta descriptions, keywords, and JSON-LD FAQ schema to every documentation page.
 
@@ -173,7 +177,7 @@ GEO is the practice of optimising documentation so AI tools like ChatGPT, Perple
 SEO optimises for human discovery via search rankings using keywords and backlinks. GEO optimises for AI citation using self-contained answers, Q&A format, question-style headings, and structured schema markup.
 
 ### What is BLUF writing and why does it matter for GEO?
-BLUF stands for Bottom Line Up Front — answering the question in the very first sentence before providing context. AI models prefer content that delivers the answer immediately, making BLUF-style writing significantly more likely to be cited.
+BLUF stands for Bottom Line Up Front: answering the question in the very first sentence before providing context. AI models prefer content that delivers the answer immediately, making BLUF-style writing significantly more likely to be cited.
 
 ### What is FAQ schema markup?
 FAQ schema is structured JSON-LD data added to a page's HTML head that tells AI crawlers the page contains structured Q&A content. It uses the schema.org FAQPage type and increases the likelihood of AI citation.

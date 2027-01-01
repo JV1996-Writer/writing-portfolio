@@ -27,7 +27,8 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.9.2",
     "@docusaurus/types": "3.9.2",
-    "path-browserify": "^1.0.1"
+    "path-browserify": "^1.0.1",
+    "wrangler": "^4.177.0"
   },
   "browserslist": {
     "production": [

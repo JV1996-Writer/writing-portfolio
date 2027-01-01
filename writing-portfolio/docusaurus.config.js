@@ -145,11 +145,14 @@ presets: [
             },
             {
               label: 'GEO',
-              to: '/docs/GEO-guide',
+              to: '/docs/geo-guide',
+            },
+            {
+              label: 'Stale Step Finder',
+              to: '/docs/stale-step-finder',
             },
           ],
         },
-        // ✅ Dropdown menu replacing the two separate links
         {
           type: 'dropdown',
           label: 'API',
@@ -166,20 +169,20 @@ presets: [
           ],
         },
         {
-          to: '/release-notes',
-          label: 'Release Notes',
-          position: 'left',
-        },
-        {
           type: 'dropdown',
           label: 'Tools',
           position: 'left',
           items: [
             {
               label: 'Stale Step Finder',
-              to: '/docs/stale-step-finder',
+              href: '/writing-portfolio/tools/video-doc-checker.html',
             },
           ],
+        },
+        {
+          to: '/release-notes',
+          label: 'Release Notes',
+          position: 'left',
         },
         {
           type: 'docsVersionDropdown',
@@ -212,8 +215,28 @@ presets: [
             title: 'Portfolio',
             items: [
               {
-                label: 'ShopFlow API Docs',
+                label: 'ShopFlow API (Scalar)',
                 to: '/api',
+              },
+              {
+                label: 'ShopFlow API (Redoc)',
+                to: '/api-reference',
+              },
+              {
+                label: 'Stale Step Finder',
+                href: '/writing-portfolio/tools/video-doc-checker.html',
+              },
+              {
+                label: 'DX Audit',
+                to: '/docs/dx-audit',
+              },
+              {
+                label: 'GEO Guide',
+                to: '/docs/geo-guide',
+              },
+              {
+                label: 'Release Notes',
+                to: '/release-notes',
               },
             ],
           },
@@ -226,21 +249,16 @@ presets: [
               },
               {
                 label: 'LinkedIn',
-                href: 'https://linkedin.com',
+                href: 'https://www.linkedin.com/in/jagadisha-v-8b1848166',
               },
-            ],
-          },
-          {
-            title: 'More',
-            items: [
               {
-                label: 'Blog',
-                to: '/blog',
+                label: 'Email',
+                href: 'mailto:jagadishv333@gmail.com',
               },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} JV Writing Portfolio. Built with Docusaurus.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Jagadisha V. Built with Docusaurus.`,
       },
       prism: {
         theme: prismThemes.github,

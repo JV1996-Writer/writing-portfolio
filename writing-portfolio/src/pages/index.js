@@ -68,6 +68,18 @@ const portfolio = [
     soon: false,
   },
   {
+    title: 'Stale Step Finder — Video Doc Checker',
+    description:
+      'A free browser tool that catches outdated steps in tutorial videos before viewers do. Paste captions and docs, and get a timestamped report of every step that no longer matches your current documentation. Built from scratch — no server, no cost.',
+    tags: ['Browser Tool', 'JavaScript', 'Documentation Engineering'],
+    links: [
+      { label: '🔍 Try the Tool', href: '/writing-portfolio/tools/video-doc-checker.html' },
+      { label: '📖 How It Works', to: '/docs/stale-step-finder' },
+    ],
+    badge: 'Portfolio Piece #2',
+    soon: false,
+  },
+  {
     title: 'DX Audit — Stripe, GitHub, Twilio & SumoLogic',
     description:
       'A structured Developer Experience audit comparing four major API documentation platforms across 6 pillars — Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals. Includes actionable improvement proposals for SumoLogic.',
@@ -75,10 +87,10 @@ const portfolio = [
     links: [
       { label: '📖 Read Article', to: '/docs/dx-audit' },
     ],
-    badge: 'Portfolio Piece #2',
+    badge: 'Portfolio Piece #3',
     soon: false,
   },
-    {
+  {
     title: 'GEO Guide — Optimising Documentation for AI Citation',
     description:
       'Learn how to optimise your API documentation for AI citation using Generative Engine Optimisation (GEO) principles. Covers BLUF writing, FAQ schema, question-style headings, and structured metadata.',
@@ -86,7 +98,7 @@ const portfolio = [
     links: [
       { label: '📖 Read Article', to: '/docs/geo-guide' },
     ],
-    badge: 'Portfolio Piece #3',
+    badge: 'Portfolio Piece #4',
     soon: false,
   },
   {
@@ -97,7 +109,7 @@ const portfolio = [
     links: [
       { label: '📋 View Release Notes', to: '/release-notes' },
     ],
-    badge: 'Portfolio Piece #4',
+    badge: 'Portfolio Piece #5',
     soon: false,
   },
 ];
@@ -113,9 +125,9 @@ function HeroBanner() {
             <span className={styles.heroAccent}> & Documentation Engineer</span>
           </Heading>
           <p className={styles.heroSubtitle}>
-            6+ years documenting APIs, developer tools, and SaaS products at companies like{' '}
+            7+ years documenting APIs, developer tools, and SaaS products at companies like{' '}
             <strong>SumoLogic, nFerence, Apty</strong> and <strong>Capgemini</strong>.
-            Currently specialising in OpenAPI specs, Docusaurus, and Developer Experience.
+            Currently specialising in OpenAPI specs, Docusaurus, Developer Experience, and building AI-assisted documentation workflows with Claude.
           </p>
           <div className={styles.heroButtons}>
             <Link className={styles.btnPrimary} to="/api">
@@ -242,14 +254,44 @@ function PortfolioSection() {
               {item.links.length > 0 && (
                 <div className={styles.portfolioLinks}>
                   {item.links.map((link) => (
-                    <Link key={link.label} className={styles.portfolioLink} to={link.to}>
-                      {link.label}
-                    </Link>
+                    link.href ? (
+                      <a key={link.label} className={styles.portfolioLink} href={link.href}>
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link key={link.label} className={styles.portfolioLink} to={link.to}>
+                        {link.label}
+                      </Link>
+                    )
                   ))}
                 </div>
               )}
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ToolsCallout() {
+  return (
+    <section className={styles.toolsCallout}>
+      <div className="container">
+        <div className={styles.toolsCalloutInner}>
+          <div className={styles.toolsCalloutText}>
+            <span className={styles.toolsCalloutLabel}>Built, not just documented</span>
+            <h2 className={styles.toolsCalloutTitle}>Stale Step Finder</h2>
+            <p className={styles.toolsCalloutDesc}>
+              Tutorial video out of sync with your docs? Paste captions, add your docs, and get a
+              timestamped report of every outdated step — free, in your browser, no sign-up.
+            </p>
+          </div>
+          <a
+            href="/writing-portfolio/tools/video-doc-checker.html"
+            className={styles.toolsCalloutBtn}>
+            Try the tool →
+          </a>
         </div>
       </div>
     </section>
@@ -292,6 +334,7 @@ export default function Home() {
         <ExperienceSection />
         <SkillsSection />
         <PortfolioSection />
+        <ToolsCallout />
         <ContactSection />
       </main>
     </Layout>

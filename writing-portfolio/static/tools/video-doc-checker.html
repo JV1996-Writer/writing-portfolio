@@ -5,158 +5,1197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stale Step Finder | Jagadisha V</title>
 <style>
-:root{color-scheme:light;--bg:#f2f6f7;--card:#fff;--ink:#10252c;--mute:#52686f;--line:#d3e0e3;--accent:#0a6c74;--on:#fff;--flag:#ffe08a;--flagink:#332600}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e171a;--card:#152227;--ink:#e7f0f2;--mute:#9fb4bb;--line:#2b3f45;--accent:#5fd0d3;--on:#052527;--flag:#665000;--flagink:#fff3c4}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:40px 18px}
-h1{font-size:clamp(1.8rem,6vw,2.5rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
-h2{font-size:1.15rem;margin:0 0 12px}p{color:var(--mute);margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
-label{display:block;font-weight:600;margin-top:12px}
-input:not([type=file]),textarea,select{width:100%;margin-top:5px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}
-textarea{height:150px;font:13px/1.5 ui-monospace,monospace}
-input[type=file]{display:block;margin:6px 0;max-width:100%;font-size:13px}
-button{padding:10px 18px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);font:600 .95rem system-ui;cursor:pointer}
-button.main,.tabs button[aria-pressed=true]{background:var(--accent);color:var(--on)}
-button:disabled{opacity:.55;cursor:wait}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-summary{cursor:pointer;color:var(--accent);margin-top:12px}
-#out{margin-top:22px;scroll-margin-top:12px}
-.hit{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
-.hit b{font:700 1.05rem ui-monospace,monospace}.hit select{width:auto;display:block;margin-top:10px}
-mark{background:var(--flag);color:var(--flagink);padding:0 4px;border-radius:3px}
+/* ── Tokens ─────────────────────────────────────────────── */
+:root{
+  color-scheme:light;
+  --bg:#f1f5f9;
+  --surface:#ffffff;
+  --surface2:#f8fafc;
+  --surface3:#f1f5f9;
+  --ink:#0f172a;
+  --ink2:#1e293b;
+  --mute:#475569;
+  --subtle:#94a3b8;
+  --line:#e2e8f0;
+  --line2:#cbd5e1;
+  --accent:#0284c7;
+  --accent-h:#0369a1;
+  --accent-bg:#e0f2fe;
+  --accent-text:#0c4a6e;
+  --on-accent:#ffffff;
+  --high-bg:#fef2f2;--high-text:#991b1b;--high-bd:#fca5a5;
+  --med-bg:#fffbeb;--med-text:#92400e;--med-bd:#fcd34d;
+  --low-bg:#f0fdf4;--low-text:#14532d;--low-bd:#86efac;
+  --diff-old-bg:#fef2f2;--diff-old-text:#991b1b;
+  --diff-new-bg:#f0fdf4;--diff-new-text:#14532d;
+  --success-bg:#f0fdf4;--success-text:#15803d;
+  --warn-bg:#fffbeb;--warn-text:#92400e;--warn-bd:#fcd34d;
+  --info-bg:#f0f9ff;--info-text:#0369a1;--info-bd:#bae6fd;
+  --r:10px;--r-sm:6px;--r-xs:4px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --sh-md:0 4px 12px rgba(0,0,0,.08);
+  --sh-lg:0 8px 24px rgba(0,0,0,.1);
+}
+@media(prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#0b1220;
+  --surface:#131e2e;
+  --surface2:#0f172a;
+  --surface3:#1a2638;
+  --ink:#f1f5f9;
+  --ink2:#e2e8f0;
+  --mute:#94a3b8;
+  --subtle:#64748b;
+  --line:#1e3a50;
+  --line2:#1e293b;
+  --accent:#38bdf8;
+  --accent-h:#7dd3fc;
+  --accent-bg:#082f49;
+  --accent-text:#bae6fd;
+  --on-accent:#0f172a;
+  --high-bg:#3b0f0f;--high-text:#fca5a5;--high-bd:#7f1d1d;
+  --med-bg:#3b2500;--med-text:#fcd34d;--med-bd:#78350f;
+  --low-bg:#052e16;--low-text:#86efac;--low-bd:#14532d;
+  --diff-old-bg:#3b0f0f;--diff-old-text:#fca5a5;
+  --diff-new-bg:#052e16;--diff-new-text:#86efac;
+  --success-bg:#052e16;--success-text:#4ade80;
+  --warn-bg:#3b2500;--warn-text:#fcd34d;--warn-bd:#78350f;
+  --info-bg:#082f49;--info-text:#7dd3fc;--info-bd:#1e3a50;
+  --sh:0 1px 3px rgba(0,0,0,.3);
+  --sh-md:0 4px 12px rgba(0,0,0,.3);
+  --sh-lg:0 8px 24px rgba(0,0,0,.4);
+}}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1220;--surface:#131e2e;--surface2:#0f172a;--surface3:#1a2638;
+  --ink:#f1f5f9;--ink2:#e2e8f0;--mute:#94a3b8;--subtle:#64748b;
+  --line:#1e3a50;--line2:#1e293b;
+  --accent:#38bdf8;--accent-h:#7dd3fc;--accent-bg:#082f49;--accent-text:#bae6fd;--on-accent:#0f172a;
+  --high-bg:#3b0f0f;--high-text:#fca5a5;--high-bd:#7f1d1d;
+  --med-bg:#3b2500;--med-text:#fcd34d;--med-bd:#78350f;
+  --low-bg:#052e16;--low-text:#86efac;--low-bd:#14532d;
+  --diff-old-bg:#3b0f0f;--diff-old-text:#fca5a5;
+  --diff-new-bg:#052e16;--diff-new-text:#86efac;
+  --success-bg:#052e16;--success-text:#4ade80;
+  --warn-bg:#3b2500;--warn-text:#fcd34d;--warn-bd:#78350f;
+  --info-bg:#082f49;--info-text:#7dd3fc;--info-bd:#1e3a50;
+  --sh:0 1px 3px rgba(0,0,0,.3);--sh-md:0 4px 12px rgba(0,0,0,.3);--sh-lg:0 8px 24px rgba(0,0,0,.4);
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f1f5f9;--surface:#ffffff;--surface2:#f8fafc;--surface3:#f1f5f9;
+  --ink:#0f172a;--ink2:#1e293b;--mute:#475569;--subtle:#94a3b8;
+  --line:#e2e8f0;--line2:#cbd5e1;
+  --accent:#0284c7;--accent-h:#0369a1;--accent-bg:#e0f2fe;--accent-text:#0c4a6e;--on-accent:#ffffff;
+  --high-bg:#fef2f2;--high-text:#991b1b;--high-bd:#fca5a5;
+  --med-bg:#fffbeb;--med-text:#92400e;--med-bd:#fcd34d;
+  --low-bg:#f0fdf4;--low-text:#14532d;--low-bd:#86efac;
+  --diff-old-bg:#fef2f2;--diff-old-text:#991b1b;
+  --diff-new-bg:#f0fdf4;--diff-new-text:#14532d;
+  --success-bg:#f0fdf4;--success-text:#15803d;
+  --warn-bg:#fffbeb;--warn-text:#92400e;--warn-bd:#fcd34d;
+  --info-bg:#f0f9ff;--info-text:#0369a1;--info-bd:#bae6fd;
+  --sh:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 12px rgba(0,0,0,.08);--sh-lg:0 8px 24px rgba(0,0,0,.1);
+}
+/* ── Info tooltip ────────────────────────────────────────── */
+.info-tip{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--mute);color:var(--surface);
+  font-size:.6rem;font-weight:800;cursor:default;
+  flex-shrink:0;position:relative;margin-left:.3rem;vertical-align:middle;
+}
+.info-tip::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--ink2);color:var(--surface);
+  font-size:.7rem;font-weight:400;line-height:1.45;
+  padding:.45rem .65rem;border-radius:var(--r-xs);
+  width:200px;white-space:normal;text-align:left;
+  pointer-events:none;opacity:0;transition:opacity .15s;z-index:30;
+  box-shadow:var(--sh-md);
+}
+.info-tip:hover::after{opacity:1}
+/* ── Theme toggle ─────────────────────────────────────────── */
+.theme-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:8px;
+  border:1.5px solid var(--line);background:var(--surface2);
+  cursor:pointer;font-size:1rem;transition:all .15s;flex-shrink:0;
+  color:var(--mute);
+}
+.theme-btn:hover{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+/* ── Reset ──────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+/* ── Header ─────────────────────────────────────────────── */
+.hdr{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  padding:0 1.5rem;position:sticky;top:0;z-index:20;
+  box-shadow:var(--sh);
+}
+.hdr-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  height:54px;
+}
+.hdr-logo{font-weight:800;font-size:.875rem;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.hdr-logo span{color:var(--accent)}
+.hdr-badge{
+  font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--accent-bg);color:var(--accent-text);
+  padding:.2rem .65rem;border-radius:999px;white-space:nowrap;
+}
+.hdr-right{display:flex;align-items:center;gap:.75rem}
+.hdr-link{
+  font-size:.8rem;font-weight:600;color:var(--mute);text-decoration:none;
+  display:flex;align-items:center;gap:.3rem;transition:color .15s;white-space:nowrap;
+}
+.hdr-link:hover{color:var(--accent)}
+/* ── Layout ─────────────────────────────────────────────── */
+.shell{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem;width:100%;flex:1}
+.columns{display:grid;grid-template-columns:380px 1fr;gap:1.5rem;align-items:start}
+@media(max-width:820px){.columns{grid-template-columns:1fr}}
+/* ── Hero strip ─────────────────────────────────────────── */
+.hero{
+  background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:1.5rem 1.75rem;margin-bottom:1.5rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+  flex-wrap:wrap;
+}
+.hero-copy h1{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.3rem;line-height:1.25}
+.hero-copy p{font-size:.875rem;color:var(--mute);max-width:460px}
+.hero-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;flex-shrink:0}
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.6rem 1.15rem;border-radius:var(--r-sm);font:600 .85rem system-ui;
+  cursor:pointer;border:1.5px solid transparent;transition:all .15s;text-decoration:none;
+  white-space:nowrap;
+}
+.btn svg{flex-shrink:0}
+.btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn-primary:hover:not(:disabled){background:var(--accent-h);border-color:var(--accent-h);box-shadow:var(--sh-md)}
+.btn-primary:disabled{opacity:.5;cursor:wait}
+.btn-ghost{background:transparent;color:var(--mute);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.btn-outline{background:transparent;color:var(--accent);border-color:var(--accent)}
+.btn-outline:hover{background:var(--accent-bg)}
+.btn-sm{padding:.4rem .85rem;font-size:.78rem}
+.btn-xs{padding:.28rem .65rem;font-size:.72rem}
+/* ── Input panel ─────────────────────────────────────────── */
+.panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--sh);
+  overflow:hidden;position:sticky;top:70px;
+}
+.panel-section{padding:1.25rem 1.4rem;border-bottom:1px solid var(--line)}
+.panel-section:last-child{border-bottom:none}
+.panel-heading{
+  display:flex;align-items:center;gap:.6rem;
+  font-size:.8rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--subtle);margin-bottom:1rem;
+}
+.panel-heading-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.65rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.field{margin-bottom:.9rem}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:.75rem;font-weight:600;color:var(--mute);margin-bottom:.3rem}
+input:not([type=file]),textarea,select{
+  width:100%;padding:.6rem .85rem;
+  background:var(--surface2);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:var(--r-sm);
+  font:inherit;font-size:.85rem;transition:border-color .15s,box-shadow .15s;
+}
+input:not([type=file]):focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+textarea{height:110px;font:12.5px/1.55 ui-monospace,'Cascadia Code',monospace;resize:vertical}
+input[type=file]{
+  display:block;font-size:.75rem;color:var(--mute);padding:.3rem 0;cursor:pointer;
+}
+input[type=date]{color-scheme:light dark}
+.tab-bar{display:flex;gap:.4rem;margin-bottom:1rem}
+.tab-bar button{
+  flex:1;padding:.4rem .6rem;border-radius:var(--r-sm);
+  font:600 .75rem system-ui;cursor:pointer;
+  border:1.5px solid var(--line);background:transparent;color:var(--mute);
+  transition:all .15s;
+}
+.tab-bar button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tab-bar button:hover:not([aria-pressed=true]){border-color:var(--accent);color:var(--accent)}
+details summary{
+  cursor:pointer;font-size:.75rem;font-weight:600;color:var(--accent);
+  list-style:none;display:flex;align-items:center;gap:.3rem;
+  user-select:none;margin-top:.5rem;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'›';font-size:.9rem;transition:transform .2s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+.details-inner{padding-top:.75rem;display:flex;flex-direction:column;gap:.75rem}
+.run-row{
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  padding:1.1rem 1.4rem;background:var(--surface2);border-top:1px solid var(--line);
+}
+.progress-pill{
+  display:flex;align-items:center;gap:.45rem;
+  font-size:.75rem;color:var(--mute);
+}
+.spinner{
+  width:13px;height:13px;border:2px solid var(--line2);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .65s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ── Notices ─────────────────────────────────────────────── */
+.notice{
+  font-size:.78rem;line-height:1.5;border-radius:var(--r-sm);
+  padding:.65rem .9rem;border:1px solid;margin-bottom:.75rem;
+}
+.notice-warn{background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-bd)}
+.notice-info{background:var(--info-bg);color:var(--info-text);border-color:var(--info-bd)}
+.notice a{color:inherit;font-weight:700}
+/* ── Output panel ────────────────────────────────────────── */
+.output-area{min-height:300px}
+/* Empty / welcome state */
+.welcome{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:2.5rem 2rem;text-align:center;
+  box-shadow:var(--sh);
+}
+.welcome-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.welcome h2{font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.welcome p{font-size:.85rem;color:var(--mute);max-width:340px;margin:0 auto}
+/* Dashboard summary card */
+.dashboard{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1rem;
+  box-shadow:var(--sh);
+}
+.dash-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.dash-title{font-size:1rem;font-weight:800;margin-bottom:.15rem}
+.dash-sub{font-size:.78rem;color:var(--mute)}
+.dash-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.dash-stats{display:flex;gap:.75rem;flex-wrap:wrap}
+.stat{
+  flex:1;min-width:90px;
+  background:var(--surface2);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:.75rem 1rem;text-align:center;
+}
+.stat-num{font-size:1.5rem;font-weight:800;line-height:1;margin-bottom:.2rem}
+.stat-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--subtle)}
+.stat-total .stat-num{color:var(--accent)}
+.stat-high .stat-num{color:var(--high-text)}
+.stat-med .stat-num{color:var(--med-text)}
+.stat-low .stat-num{color:var(--low-text)}
+/* Identified docs card */
+.id-docs{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:1.1rem 1.4rem;margin-bottom:1rem;
+  box-shadow:var(--sh);
+}
+.id-docs summary{
+  cursor:pointer;font-size:.82rem;font-weight:700;color:var(--mute);
+  list-style:none;display:flex;align-items:center;gap:.5rem;
+  user-select:none;
+}
+.id-docs summary::-webkit-details-marker{display:none}
+.id-docs summary::before{content:'›';font-size:.9rem;transition:transform .2s;display:inline-block;color:var(--accent)}
+.id-docs[open] summary::before{transform:rotate(90deg)}
+.id-docs-list{
+  margin-top:.85rem;display:flex;flex-direction:column;gap:.4rem;
+}
+.id-doc-row{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  font-size:.78rem;padding:.45rem .6rem;border-radius:var(--r-xs);
+  background:var(--surface2);border:1px solid var(--line);
+}
+.id-doc-name{color:var(--ink2);word-break:break-all;flex:1}
+.id-doc-name a{color:var(--accent);text-decoration:none}
+.id-doc-name a:hover{text-decoration:underline}
+.id-doc-score{
+  font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;
+  background:var(--accent-bg);color:var(--accent-text);white-space:nowrap;flex-shrink:0;
+}
+/* Success state */
+.success-card{
+  background:var(--success-bg);border:1px solid var(--low-bd);
+  border-radius:var(--r);padding:2rem;text-align:center;
+  box-shadow:var(--sh);
+}
+.success-card .icon{font-size:2rem;margin-bottom:.75rem}
+.success-card h2{font-size:1rem;font-weight:700;color:var(--success-text);margin-bottom:.4rem}
+.success-card p{font-size:.83rem;color:var(--mute)}
+/* Notes */
+.result-note{
+  font-size:.78rem;color:var(--mute);
+  background:var(--surface2);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:.5rem .85rem;margin-bottom:.6rem;
+}
+/* Finding cards */
+.finding{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);margin-bottom:.75rem;
+  box-shadow:var(--sh);overflow:hidden;
+  animation:fadeUp .2s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.finding-header{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.85rem 1.1rem;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;gap-y:.4rem;
+}
+.conf-badge{
+  font-size:.65rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  padding:.2rem .6rem;border-radius:999px;border:1px solid;flex-shrink:0;
+}
+.conf-high{background:var(--high-bg);color:var(--high-text);border-color:var(--high-bd)}
+.conf-med{background:var(--med-bg);color:var(--med-text);border-color:var(--med-bd)}
+.conf-low{background:var(--low-bg);color:var(--low-text);border-color:var(--low-bd)}
+.finding-ts{
+  display:flex;align-items:center;gap:.3rem;
+  font:.75rem/1 ui-monospace,monospace;font-weight:700;color:var(--accent);
+}
+.finding-ts svg{width:11px;height:11px;flex-shrink:0}
+.finding-ts a{color:inherit;text-decoration:none}
+.finding-ts a:hover{text-decoration:underline}
+.finding-doc{font-size:.72rem;color:var(--subtle);margin-left:auto}
+.finding-doc a{color:var(--subtle);text-decoration:none}
+.finding-doc a:hover{color:var(--accent);text-decoration:underline}
+.finding-body{padding:.9rem 1.1rem}
+.finding-caption{
+  font-size:.83rem;color:var(--mute);line-height:1.55;
+  margin-bottom:.9rem;padding:.6rem .85rem;
+  background:var(--surface2);border-radius:var(--r-xs);border-left:3px solid var(--line2);
+}
+.finding-caption mark{background:var(--med-bg);color:var(--med-text);padding:1px 3px;border-radius:2px;font-weight:600}
+/* Diff view */
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem}
+@media(max-width:600px){.diff{grid-template-columns:1fr}}
+.diff-cell{border-radius:var(--r-xs);padding:.6rem .85rem;font-size:.8rem}
+.diff-cell-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;opacity:.7}
+.diff-old{background:var(--diff-old-bg);color:var(--diff-old-text);border:1px solid var(--high-bd)}
+.diff-new{background:var(--diff-new-bg);color:var(--diff-new-text);border:1px solid var(--low-bd)}
+.diff-name{font-weight:700;font-size:.875rem}
+.diff-ctx{font-size:.75rem;opacity:.75;margin-top:.2rem;font-style:italic}
+.diff-arrow{display:none}
+@media(min-width:601px){
+  .diff{position:relative}
+  .diff-arrow{
+    display:flex;align-items:center;justify-content:center;
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:22px;height:22px;border-radius:50%;
+    background:var(--surface);border:1px solid var(--line);
+    font-size:.7rem;color:var(--mute);z-index:1;
+    box-shadow:var(--sh);
+  }
+}
+.finding-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.5rem;
+}
+.status-select{
+  font-size:.75rem;padding:.3rem .6rem;border-radius:var(--r-xs);
+  width:auto;background:var(--surface2);
+}
+/* ── Footer ─────────────────────────────────────────────── */
+.site-footer{
+  border-top:1px solid var(--line);padding:1.25rem 1.5rem;
+  text-align:center;font-size:.75rem;color:var(--subtle);
+  background:var(--surface);margin-top:auto;
+}
+.site-footer a{color:var(--accent);text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+/* ── URL list row ────────────────────────────────────────── */
+.url-row{display:flex;align-items:center;gap:.4rem}
+.url-row input{flex:1;min-width:0}
+.url-row .rm-btn{
+  flex-shrink:0;width:26px;height:26px;border-radius:var(--r-xs);
+  border:1.5px solid var(--line);background:transparent;
+  color:var(--subtle);cursor:pointer;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.url-row .rm-btn:hover{border-color:var(--high-bd);color:var(--high-text);background:var(--high-bg)}
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
 </style>
 </head>
 <body>
-<main>
-<h1>Find the outdated steps in your tutorial video</h1>
-<p>See which timestamps mention names your docs no longer use. Free, and your pasted files are checked in your browser.</p>
-<button id="sample">Try with a sample</button>
-<section class="card"><h2>1. Add your video captions</h2>
-<label for="c">Captions (.srt or .vtt)</label><input type="file" data-for="c" accept=".srt,.vtt" aria-label="Upload captions"><textarea id="c" placeholder="Upload a file or paste captions with timestamps"></textarea>
-<details><summary>Add links (optional)</summary>
-<label for="u">Captions link</label><input type="url" id="u" placeholder="https://.../captions.vtt">
-<label for="v">YouTube video link, to make timestamps clickable</label><input type="url" id="v" placeholder="https://www.youtube.com/watch?v=..."></details>
-</section>
-<section class="card"><h2>2. Choose your docs</h2>
-<div class="tabs"><button id="tg" aria-pressed="true">GitHub folder</button><button id="tp" aria-pressed="false">Old and new files</button></div>
-<div id="pg"><label for="g">Public repo or docs folder link</label><input type="url" id="g" placeholder="https://github.com/owner/repo/tree/main/docs">
-<label for="d">Video recorded on</label><input type="date" id="d"></div>
-<div id="pp" hidden><label for="o">Docs when recorded</label><input type="file" data-for="o" accept=".md,.mdx,.txt" multiple aria-label="Upload old docs"><textarea id="o" placeholder="Markdown, with button and menu names in **bold**"></textarea>
-<label for="n">Docs today</label><input type="file" data-for="n" accept=".md,.mdx,.txt" multiple aria-label="Upload current docs"><textarea id="n" placeholder="The latest version of the same docs"></textarea></div>
-</section>
-<div class="row"><button class="main" id="run">Run check</button><button id="csv" hidden>Download report (CSV)</button></div>
-<div id="out" aria-live="polite"></div>
-<details class="card"><summary>How it works and its limits</summary><p>It finds names in <strong>bold</strong> or <code>code</code> that were removed from the docs and searches the captions for them. With GitHub, it checks changed docs where the captions mention at least two old names. It matches text, not AI, and cannot see the screen. Check every result.</p></details>
-<p>Built by Jagadisha V, technical writer.</p>
-</main>
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-inner">
+    <a href="/writing-portfolio/tools/video-doc-checker.html" class="hdr-logo">Stale Step Finder <span>v1</span></a>
+    <div class="hdr-right">
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
+        <span id="themeIcon">🌙</span>
+      </button>
+      <a href="/writing-portfolio/docs/stale-step-finder" class="hdr-link">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 12L6 8l4-4"/></svg>
+        How it works
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- Hero strip -->
+  <div class="hero">
+    <div class="hero-copy">
+      <p>Product changes land in documentation within days. Tutorial videos rarely follow. This tool cross-references your video captions against your current docs and flags every timestamp where a step no longer matches, so you know exactly what to re-record and where. No sign-up, no server, nothing leaves your browser.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-outline btn-sm" id="sample">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l8 5.5-8 5.5V2.5z"/></svg>
+        Try with a sample
+      </button>
+      <a href="/writing-portfolio/docs/stale-step-finder" class="btn btn-ghost btn-sm">Learn more</a>
+    </div>
+  </div>
+
+  <!-- Two-column layout -->
+  <div class="columns">
+
+    <!-- LEFT: Input panel -->
+    <aside>
+      <div class="panel">
+
+        <!-- Section 1: Captions -->
+        <div class="panel-section">
+          <div class="panel-heading">
+            <div class="panel-heading-num">1</div>
+            Video captions
+          </div>
+          <div class="tab-bar">
+            <button id="tcy" aria-pressed="false">YouTube URL</button>
+            <button id="tcm" aria-pressed="true">Manual (.srt / .vtt)</button>
+          </div>
+
+          <!-- YouTube URL tab -->
+          <div id="pcy" hidden>
+            <div class="field">
+              <label for="yt">YouTube video URL</label>
+              <input type="url" id="yt" placeholder="https://www.youtube.com/watch?v=…">
+            </div>
+            <div id="workerNoticeYt" class="notice notice-warn" hidden>
+              Auto-fetch requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">Setup instructions →</a>
+            </div>
+            <div class="notice notice-info">
+              Works for videos with manually uploaded captions. Auto-generated captions are not accessible server-side. If this tab fails, download the captions from YouTube ("…" → "Show transcript") and use the Manual tab.
+            </div>
+          </div>
+
+          <!-- Manual tab -->
+          <div id="pcm">
+            <div class="field">
+              <label>Upload .srt or .vtt file</label>
+              <input type="file" data-for="c" accept=".srt,.vtt" aria-label="Upload captions">
+            </div>
+            <div class="field">
+              <label for="c">Or paste captions</label>
+              <textarea id="c" placeholder="00:00:05,000 --> 00:00:09,000&#10;Click Create Report and give it a name."></textarea>
+            </div>
+            <details>
+              <summary>Add YouTube link for clickable timestamps</summary>
+              <div class="details-inner">
+                <div class="field">
+                  <label for="v">YouTube URL</label>
+                  <input type="url" id="v" placeholder="https://www.youtube.com/watch?v=…">
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Section 2: Docs source -->
+        <div class="panel-section">
+          <div class="panel-heading">
+            <div class="panel-heading-num">2</div>
+            Docs source
+          </div>
+          <div class="tab-bar">
+            <button id="tg" aria-pressed="true">GitHub</button>
+            <button id="tu" aria-pressed="false">Public URL</button>
+            <button id="tp" aria-pressed="false">Paste</button>
+          </div>
+
+          <!-- GitHub tab -->
+          <div id="pg">
+            <div class="field">
+              <label for="g">Public GitHub repo or docs folder URL</label>
+              <input type="url" id="g" placeholder="https://github.com/owner/repo/tree/main/docs">
+            </div>
+            <div class="field">
+              <label for="d">Video recorded on <span style="font-weight:400;color:var(--subtle)">(optional)</span></label>
+              <input type="date" id="d">
+              <div style="font-size:.72rem;color:var(--subtle);margin-top:.3rem">Without a date, checks changes from the last 12 months.</div>
+            </div>
+          </div>
+
+          <!-- Public URL tab -->
+          <div id="pu" hidden>
+            <div class="field">
+              <label>Doc page URLs</label>
+              <div id="urlList" style="display:flex;flex-direction:column;gap:.5rem"></div>
+              <button type="button" class="btn btn-ghost btn-xs" id="addUrl" style="margin-top:.5rem;width:100%;justify-content:center">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.75.75 0 01.75.75v4.5h4.5a.75.75 0 010 1.5h-4.5v4.5a.75.75 0 01-1.5 0v-4.5h-4.5a.75.75 0 010-1.5h4.5v-4.5A.75.75 0 018 2z"/></svg>
+                Add another URL
+              </button>
+            </div>
+            <div class="field">
+              <label for="purldate">Video recorded on <span style="font-weight:400;color:var(--subtle)">(optional)</span></label>
+              <input type="date" id="purldate">
+              <div style="font-size:.72rem;color:var(--subtle);margin-top:.3rem">Without a date, uses the most recent Wayback Machine snapshot.</div>
+            </div>
+            <div id="workerNoticeUrl" class="notice notice-warn" hidden>
+              Public URL fetching requires a Cloudflare Worker proxy. <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">Setup instructions →</a>
+            </div>
+            <div class="notice notice-info">
+              Fetches each page and uses the Wayback Machine for older snapshots. Add one URL per doc page the video covers.
+            </div>
+          </div>
+
+          <!-- Paste tab -->
+          <div id="pp" hidden>
+            <div class="field">
+              <label>Docs at time of recording</label>
+              <input type="file" data-for="o" accept=".md,.mdx,.txt" multiple aria-label="Upload old docs">
+              <textarea id="o" placeholder="Names in **bold** or `code` are extracted."></textarea>
+            </div>
+            <div class="field">
+              <label>Current docs</label>
+              <input type="file" data-for="n" accept=".md,.mdx,.txt" multiple aria-label="Upload current docs">
+              <textarea id="n" placeholder="The latest version of the same docs."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run row -->
+        <div class="run-row">
+          <button class="btn btn-primary" id="run">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l8 5.5-8 5.5V2.5z"/></svg>
+            Run check
+          </button>
+          <div class="progress-pill" id="prog" hidden>
+            <div class="spinner"></div>
+            <span id="progText">Checking…</span>
+          </div>
+        </div>
+
+      </div><!-- /panel -->
+    </aside>
+
+    <!-- RIGHT: Output -->
+    <div class="output-area" id="out">
+      <div class="welcome">
+        <span class="welcome-icon">🔍</span>
+        <h2>Results appear here</h2>
+        <p>Add captions and docs, then run the check. Or hit <strong>Try with a sample</strong> to see it in action instantly.</p>
+      </div>
+    </div>
+
+  </div><!-- /columns -->
+</div><!-- /shell -->
+
+<footer class="site-footer">
+  Built by <a href="/writing-portfolio/">Jagadisha V</a> &mdash;
+  <a href="/writing-portfolio/docs/stale-step-finder">read how it was built</a>
+</footer>
+
 <script>
+/* ── Config ──────────────────────────────────────────────── */
+// Set this to your deployed Cloudflare Worker URL.
+// Required for: YouTube URL tab, Public URL tab.
+// GitHub and Paste tabs work without it.
+// Example: 'https://stale-step-finder.your-username.workers.dev'
+const WORKER_URL = 'https://stale-step-finder.jv1996-writer.workers.dev';
+
+/* ── Theme toggle ────────────────────────────────────────── */
+(function(){
+  const saved=localStorage.getItem('ssf_theme');
+  const sys=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  const theme=saved||sys;
+  document.documentElement.setAttribute('data-theme',theme);
+  const icon=document.getElementById('themeIcon');
+  if(icon)icon.textContent=theme==='dark'?'☀️':'🌙';
+})();
+document.getElementById('themeToggle').onclick=function(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('ssf_theme',next);
+  document.getElementById('themeIcon').textContent=next==='dark'?'☀️':'🌙';
+};
+
+/* ── Helpers ─────────────────────────────────────────────── */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rx=t=>new RegExp('(?<![\\p{L}\\p{N}])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ +/g,'\\s+')+'(?![\\p{L}\\p{N}])','iu');
 const terms=d=>new Map([...d.matchAll(/\*\*([^*\n]+)\*\*|`([^`\n]+)`/g)].map(m=>(m[1]||m[2]).trim().replace(/[.:,]$/,'')).filter(t=>t.length>1).map(t=>[t.toLowerCase(),t]));
 const cues=s=>s.replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));return i<0?null:{at:l[i].split('-->')[0].trim().split(/[.,]/)[0],text:l.slice(i+1).join(' ').replace(/<[^>]+>/g,'')}}).filter(Boolean);
 const words=l=>new Set(l.replace(/\*\*[^*]+\*\*|`[^`]+`/g,' ').toLowerCase().match(/\p{L}+/gu)||[]);
-// Suggest the new name from the most similar line in the new doc
-function suggest(t,oldDoc,newDoc,added){
- const line=oldDoc.split('\n').find(l=>terms(l).has(t.toLowerCase()));
- if(!line)return'';
- const a=words(line);let best='',score=0.49;
- for(const l of newDoc.split('\n')){
-  const name=[...terms(l)].find(([k])=>added.has(k));
-  if(!name)continue;
-  const b=words(l),same=[...a].filter(w=>b.has(w)).length,s=same/(new Set([...a,...b]).size||1);
-  if(s>score){score=s;best=name[1]}
- }
- return best;
-}
-function check(c,docs){
- const out=[];
- for(const d of docs){
-  const o=terms(d.old),n=terms(d.now);
-  const added=new Set([...n.keys()].filter(k=>!o.has(k)));
-  for(const [k,t] of o){
-   if(n.has(k))continue;
-   const s=suggest(t,d.old,d.now,added);
-   for(const q of c)if(rx(t).test(q.text))out.push({at:q.at,text:q.text,term:t,new:s,doc:d.name,link:d.link||''});
-  }
- }
- return out.sort((a,b)=>a.at.localeCompare(b.at));
-}
-async function getJSON(u){
- const r=await fetch(u);
- if(!r.ok)throw Error(r.status==403||r.status==429?'GitHub request limit reached. Try again in an hour.':'Could not read that repo. Check that the link is public.');
- return r.json();
-}
-async function fromRepo(url,date,c){
- const m=url.match(/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^\/]+)\/?(.*?))?\/?$/);
- if(!m)throw Error('That is not a GitHub repo link.');
- const [,own,repo,branch='HEAD',dir='']=m,api=`https://api.github.com/repos/${own}/${repo}`;
- const before=await getJSON(`${api}/commits?sha=${branch}&until=${date}T23:59:59Z&per_page=1`);
- if(!before.length)throw Error('The repo has no commits on or before that date.');
- const oldSha=before[0].sha,then=await getJSON(`${api}/git/trees/${oldSha}?recursive=1`),now=await getJSON(`${api}/git/trees/${branch}?recursive=1`);
- const cur=new Map(now.tree.map(f=>[f.path,f.sha]));
- let changed=then.tree.filter(f=>/\.mdx?$/.test(f.path)&&(!dir||f.path.startsWith(decodeURIComponent(dir)+'/'))&&cur.get(f.path)!==f.sha);
- const notes=[];
- if(then.truncated||now.truncated)notes.push('The repo is very large, so some files were not listed.');
- if(changed.length>300){notes.push(`${changed.length} docs changed. Only 300 were checked, so link a smaller folder.`);changed=changed.slice(0,300)}
- const raw=async(ref,p)=>{const r=await fetch(`https://raw.githubusercontent.com/${own}/${repo}/${ref}/${p.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw Error('Could not download a doc. Try again.');return r.text()};
- const said=c.map(q=>q.text).join(' '),docs=[];
- for(let i=0;i<changed.length;i+=10){
-  $('out').textContent=`Checking docs ${i+1} of ${changed.length}...`;
-  await Promise.all(changed.slice(i,i+10).map(async f=>{
-   const old=await raw(oldSha,f.path);
-   if([...terms(old).values()].filter(t=>rx(t).test(said)).length<2)return;
-   const gone=!cur.has(f.path);
-   docs.push({name:f.path+(gone?' (moved or deleted)':''),old,now:gone?'':await raw(branch,f.path),link:`https://github.com/${own}/${repo}/blob/${gone?oldSha:branch}/${f.path}`});
-  }));
- }
- return {docs,notes};
-}
-let rows=[];
-const yt=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/)||[])[1];
+const ytId=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/)||[])[1];
 const secs=t=>t.split(':').reduce((a,x)=>a*60+ +x,0);
-document.querySelectorAll('input[type=file]').forEach(f=>f.onchange=async()=>{$(f.dataset.for).value=(await Promise.all([...f.files].map(x=>x.text()))).join('\n\n');$('out').textContent=''});
-$('run').onclick=async()=>{
- const say=t=>$('out').textContent=t;
- $('csv').hidden=true;rows=[];$('run').disabled=true;
- try{
-  const link=$('u').value.trim(),id=yt($('v').value),repo=$('pg').hidden?'':$('g').value.trim();
-  if(!$('pg').hidden&&!repo)return say('Add a GitHub link, or switch to Old and new files.');
-  if($('v').value.trim()&&!id)return say('That is not a YouTube link. Correct it or leave it empty.');
-  if(link){const r=await fetch(link).catch(()=>null);if(!r||!r.ok)return say('Could not read that captions link. Upload the file instead.');$('c').value=await r.text()}
-  const c=cues($('c').value);
-  if(!c.length)return say('No timestamps found. Add captions in .srt or .vtt format.');
-  let docs=[{name:'Pasted docs',old:$('o').value,now:$('n').value}],notes=[];
-  if(repo){
-   if(!$('d').value)return say('Add the date the video was recorded.');
-   ({docs,notes}=await fromRepo(repo,$('d').value,c));
+
+/* ── TF-IDF scoring ──────────────────────────────────────── */
+function tfidf(docText, queryText) {
+  const docWords = docText.toLowerCase().match(/\p{L}+/gu) || [];
+  if (!docWords.length) return 0;
+  const stopWords = new Set(['the','and','for','are','but','not','you','all','can','her','was','one','our','out','day','get','has','him','his','how','its','now','old','see','two','who','did','let','put','say','she','too','use','that','this','with','have','from','they','will','been','then','when','what','your','more','also','into','than','just','over','like','some','only','back','after','about','which','there','could','their','other','these','those','would','should','going','being','doing','where','while','very','even','most','many','such','each','both','much','make','take','come','give','keep','last','never','every','always','might','around','before','between','through','during','without','another','however','because','against','though','since','under','until','whether','within','without','across','already','actually','usually','several','perhaps']);
+  const queryWords = new Set(
+    (queryText.toLowerCase().match(/\p{L}+/gu) || []).filter(w => w.length > 3 && !stopWords.has(w))
+  );
+  if (!queryWords.size) return 0;
+  const freq = {};
+  for (const w of docWords) freq[w] = (freq[w] || 0) + 1;
+  let score = 0;
+  for (const w of queryWords) {
+    if (freq[w]) score += freq[w] / docWords.length;
   }
-  rows=check(c,docs).map(r=>({...r,status:'To review'}));
-  $('out').innerHTML=`<h2>${rows.length} finding${rows.length==1?'':'s'} to review</h2>`+notes.map(n=>`<p>${esc(n)}</p>`).join('')+(rows.length?'':'<p>No removed names were found in the captions. This does not prove the video is up to date.</p>')+rows.map((r,i)=>`<div class="hit"><b>${id?`<a style="color:var(--accent)" target="_blank" rel="noopener" href="https://youtu.be/${id}?t=${secs(r.at)}">${esc(r.at)}</a>`:esc(r.at)}</b> ${esc(r.text)}<br><mark>${esc(r.term)}</mark> was removed${r.new?`. It may now be <strong>${esc(r.new)}</strong>`:''}<br>${r.link?`<a style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(r.link)}">${esc(r.doc)}</a>`:esc(r.doc)}<br><select data-i="${i}" aria-label="Status"><option>To review</option><option>Needs re-recording</option><option>False alarm</option></select></div>`).join('');
-  $('csv').hidden=!rows.length;
-  $('out').scrollIntoView({behavior:'smooth'});
- }catch(e){say(e.message)}finally{$('run').disabled=false}
+  return score;
+}
+
+/* ── Confidence scoring ──────────────────────────────────── */
+function confidence(term, captionText, oldDoc, newDoc) {
+  const termScore = Math.min(term.split(/\s+/).length / 4, 1);
+  const docLine = oldDoc.split('\n').find(l => l.toLowerCase().includes(term.toLowerCase())) || '';
+  const ctxWords = words(docLine);
+  const capWords = words(captionText);
+  const overlap = [...ctxWords].filter(w => capWords.has(w) && w.length > 3).length;
+  const ctxScore = Math.min(overlap / 4, 1);
+  const raw = termScore * 0.5 + ctxScore * 0.5;
+  if (raw >= 0.55 || term.split(/\s+/).length >= 2) return 'high';
+  if (raw >= 0.25) return 'med';
+  return 'low';
+}
+
+/* ── Suggest replacement ─────────────────────────────────── */
+function suggest(t, oldDoc, newDoc, added) {
+  const line = oldDoc.split('\n').find(l => terms(l).has(t.toLowerCase()));
+  if (!line) return { name: '', ctx: '' };
+  const a = words(line); let best = '', score = 0.49, bestCtx = '';
+  for (const l of newDoc.split('\n')) {
+    const name = [...terms(l)].find(([k]) => added.has(k));
+    if (!name) continue;
+    const b = words(l), same = [...a].filter(w => b.has(w)).length, s = same / (new Set([...a, ...b]).size || 1);
+    if (s > score) { score = s; best = name[1]; bestCtx = l.replace(/\*\*|`/g, '').trim().slice(0, 80); }
+  }
+  return { name: best, ctx: bestCtx };
+}
+
+/* ── Highlight term in caption ───────────────────────────── */
+function highlight(text, term) {
+  return esc(text).replace(new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ +/g, '\\s+') + ')', 'iu'), '<mark>$1</mark>');
+}
+
+/* ── Core check ──────────────────────────────────────────── */
+function check(c, docs) {
+  const out = [];
+  for (const d of docs) {
+    const o = terms(d.old), n = terms(d.now);
+    const added = new Set([...n.keys()].filter(k => !o.has(k)));
+    const oldLines = d.old.split('\n'); const newLines = d.now.split('\n');
+    for (const [k, t] of o) {
+      if (n.has(k)) continue;
+      const sug = suggest(t, d.old, d.now, added);
+      const oldCtxLine = oldLines.find(l => terms(l).has(k)) || '';
+      const oldCtx = oldCtxLine.replace(/\*\*|`/g, '').trim().slice(0, 80);
+      for (const q of c) {
+        if (rx(t).test(q.text)) {
+          const conf = confidence(t, q.text, d.old, d.now);
+          out.push({ at: q.at, text: q.text, term: t, suggest: sug, oldCtx, doc: d.name, link: d.link || '', conf, status: 'To review' });
+        }
+      }
+    }
+  }
+  const confOrder = { high: 0, med: 1, low: 2 };
+  return out.sort((a, b) => confOrder[a.conf] - confOrder[b.conf] || a.at.localeCompare(b.at));
+}
+
+/* ── Worker helpers ──────────────────────────────────────── */
+async function workerGet(action, params, asText = false) {
+  if (!WORKER_URL) throw new Error('WORKER_URL is not configured. See setup instructions on the doc page.');
+  const url = new URL(WORKER_URL);
+  url.searchParams.set('action', action);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const r = await fetch(url.toString());
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.error || `Worker returned ${r.status}`);
+  }
+  return asText ? r.text() : r.json();
+}
+
+/* ── YouTube transcript ──────────────────────────────────── */
+async function fetchTranscript(videoUrl) {
+  const id = ytId(videoUrl);
+  if (!id) throw new Error('That does not look like a YouTube URL.');
+  $('progText').textContent = 'Fetching YouTube captions…';
+  const data = await workerGet('transcript', { videoId: id });
+  if (!data.vtt) throw new Error('No captions returned from worker.');
+  return { vtt: data.vtt, videoId: id };
+}
+
+/* ── Public URL via Wayback Machine ─────────────────────── */
+async function fetchOneUrl(currentUrl, date, idx, total) {
+  const label = total > 1 ? ` (${idx + 1}/${total})` : '';
+  $('progText').textContent = `Fetching page${label}…`;
+  const nowText = await workerGet('proxy', { url: currentUrl }, true);
+
+  $('progText').textContent = `Looking up Wayback Machine snapshot${label}…`;
+  const ts = date ? date.replace(/-/g, '') : '';
+  const waybackUrl = `https://archive.org/wayback/available?url=${encodeURIComponent(currentUrl)}` + (ts ? `&timestamp=${ts}` : '');
+  const avail = await fetch(waybackUrl).then(r => r.json()).catch(() => null);
+
+  const snap = avail?.archived_snapshots?.closest;
+  const docName = new URL(currentUrl).pathname.split('/').filter(Boolean).pop() || `page-${idx + 1}`;
+
+  if (!snap?.available) {
+    return {
+      doc: { name: docName, old: '', now: nowText, link: currentUrl },
+      note: `${docName}: No Wayback Machine snapshot found. Gap detection requires an archived version.`
+    };
+  }
+
+  $('progText').textContent = `Fetching archived page${label}…`;
+  const thenText = await workerGet('proxy', { url: snap.url }, true);
+
+  const snapDate = snap.timestamp.slice(0, 8);
+  const snapLabel = `${snapDate.slice(0,4)}-${snapDate.slice(4,6)}-${snapDate.slice(6,8)}`;
+  const note = date
+    ? `${docName}: Archived snapshot from ${snapLabel} (Wayback Machine).`
+    : `${docName}: No recording date. Using most recent snapshot (${snapLabel}).`;
+  return {
+    doc: { name: docName, old: thenText, now: nowText, link: currentUrl },
+    note
+  };
+}
+
+async function fromPublicUrl(urls, date) {
+  const results = await Promise.all(urls.map((u, i) => fetchOneUrl(u, date, i, urls.length)));
+  const docs = results.map(r => r.doc);
+  const notes = results.map(r => r.note);
+  return { docs, notes, identifiedDocs: null };
+}
+
+/* ── GitHub fetch ────────────────────────────────────────── */
+async function getJSON(u) {
+  const r = await fetch(u);
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'GitHub rate limit reached. Try again in an hour.' : 'Could not read that repo. Check that the link is public.');
+  return r.json();
+}
+
+async function fromRepo(url, date, cuesArr) {
+  const captionText = cuesArr.map(q => q.text).join(' ');
+  const m = url.match(/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^\/]+)\/?(.*?))?\/?$/);
+  if (!m) throw new Error('That is not a GitHub repo link.');
+  const [, own, repo, branch = 'HEAD', dir = ''] = m;
+  const api = `https://api.github.com/repos/${own}/${repo}`;
+
+  $('progText').textContent = 'Fetching repo history…';
+  // Use the provided date or default to 12 months ago
+  const noDate = !date;
+  const until = date
+    ? `${date}T23:59:59Z`
+    : new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+  const before = await getJSON(`${api}/commits?sha=${branch}&until=${until}&per_page=1`);
+  if (!before.length) throw new Error('No commits found. Try a different date or leave it blank to check the last 12 months.');
+  const oldSha = before[0].sha;
+
+  $('progText').textContent = 'Fetching file trees…';
+  const [then, now] = await Promise.all([
+    getJSON(`${api}/git/trees/${oldSha}?recursive=1`),
+    getJSON(`${api}/git/trees/${branch}?recursive=1`)
+  ]);
+
+  const cur = new Map(now.tree.map(f => [f.path, f.sha]));
+  let changed = then.tree.filter(f =>
+    /\.mdx?$/.test(f.path) &&
+    (!dir || f.path.startsWith(decodeURIComponent(dir) + '/')) &&
+    cur.get(f.path) !== f.sha
+  );
+
+  const notes = [];
+  if (noDate) notes.push('No recording date provided. Showing doc changes from the last 12 months.');
+  if (then.truncated || now.truncated) notes.push('This repo is very large — some files were not listed.');
+  if (changed.length > 300) {
+    notes.push(`${changed.length} docs changed. Only the first 300 were checked.`);
+    changed = changed.slice(0, 300);
+  }
+
+  const raw = async (ref, p) => {
+    const r = await fetch(`https://raw.githubusercontent.com/${own}/${repo}/${ref}/${p.split('/').map(encodeURIComponent).join('/')}`);
+    if (!r.ok) throw new Error('Could not download a doc. Try again.');
+    return r.text();
+  };
+
+  const said = captionText; // plain text for TF-IDF scoring
+  const docs = [];
+  const identifiedDocs = []; // for display in output
+
+  for (let i = 0; i < changed.length; i += 10) {
+    $('progText').textContent = `Scanning doc ${i + 1} of ${changed.length}…`;
+    await Promise.all(changed.slice(i, i + 10).map(async f => {
+      const old = await raw(oldSha, f.path);
+      const score = tfidf(old, said);
+      // Keep docs that either score well on TF-IDF or have 2+ matching terms
+      const termHits = [...terms(old).values()].filter(t => rx(t).test(said)).length;
+      if (score < 0.0008 && termHits < 2) return;
+      const gone = !cur.has(f.path);
+      const docEntry = {
+        name: f.path + (gone ? ' (moved or deleted)' : ''),
+        old,
+        now: gone ? '' : await raw(branch, f.path),
+        link: `https://github.com/${own}/${repo}/blob/${gone ? oldSha : branch}/${f.path}`,
+        score: Math.round(score * 10000) / 10000,
+        termHits
+      };
+      docs.push(docEntry);
+      identifiedDocs.push({ path: f.path, link: docEntry.link, score: docEntry.score, termHits });
+    }));
+    renderResults(check(cuesArr, docs), notes, null, false, identifiedDocs);
+  }
+  return { docs, notes, identifiedDocs };
+}
+
+/* ── State ───────────────────────────────────────────────── */
+let rows = [];
+let lastIdentifiedDocs = null;
+let lastNotes = [];
+let lastYtId = null;
+
+/* ── Persist to localStorage ─────────────────────────────── */
+function saveState() {
+  try {
+    localStorage.setItem('ssf_rows', JSON.stringify(rows));
+    localStorage.setItem('ssf_ts', Date.now());
+  } catch (_) {}
+}
+function loadState() {
+  try {
+    const saved = localStorage.getItem('ssf_rows');
+    const ts = parseInt(localStorage.getItem('ssf_ts') || '0');
+    if (saved && Date.now() - ts < 24 * 60 * 60 * 1000) {
+      rows = JSON.parse(saved);
+      if (rows.length) renderResults(rows, [], null, true, null);
+    }
+  } catch (_) {}
+}
+
+/* ── File inputs ──────────────────────────────────────────── */
+document.querySelectorAll('input[type=file]').forEach(f => f.onchange = async () => {
+  $(f.dataset.for).value = (await Promise.all([...f.files].map(x => x.text()))).join('\n\n');
+});
+
+/* ── Run ─────────────────────────────────────────────────── */
+$('run').onclick = async () => {
+  const btn = $('run'), prog = $('prog');
+  rows = []; lastIdentifiedDocs = null; lastNotes = []; lastYtId = null;
+  btn.disabled = true; prog.hidden = false;
+  $('progText').textContent = 'Checking…';
+  renderLoading();
+
+  try {
+    // Determine captions source
+    const ytTab = $('tcy').getAttribute('aria-pressed') === 'true';
+    let captionText = '';
+    let videoId = null;
+
+    if (ytTab) {
+      const ytUrl = $('yt').value.trim();
+      if (!ytUrl) { renderError('Add a YouTube URL.'); return; }
+      if (!WORKER_URL) { renderError('YouTube auto-fetch requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">setup instructions</a>.'); return; }
+      const { vtt, videoId: vid } = await fetchTranscript(ytUrl);
+      captionText = vtt;
+      videoId = vid;
+    } else {
+      captionText = $('c').value;
+      const manualYt = $('v').value.trim();
+      if (manualYt) videoId = ytId(manualYt);
+      if (manualYt && !videoId) { renderError('That does not look like a YouTube link. Leave it empty or correct it.'); return; }
+    }
+
+    const c = cues(captionText);
+    if (!c.length) { renderError('No timestamps found. Add captions in .srt or .vtt format.'); return; }
+
+    // Determine docs source
+    const gitTab = $('tg').getAttribute('aria-pressed') === 'true';
+    const urlTab = $('tu').getAttribute('aria-pressed') === 'true';
+    let docs = [], notes = [], identifiedDocs = null;
+
+    if (gitTab) {
+      const repo = $('g').value.trim();
+      if (!repo) { renderError('Add a GitHub link, or switch to another docs source.'); return; }
+      ({ docs, notes, identifiedDocs } = await fromRepo(repo, $('d').value, c));
+    } else if (urlTab) {
+      const purls = [...document.querySelectorAll('#urlList input[type=url]')].map(i => i.value.trim()).filter(Boolean);
+      if (!purls.length) { renderError('Add at least one public URL.'); return; }
+      if (!WORKER_URL) { renderError('Public URL fetching requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder#setting-up-the-cloudflare-worker" target="_blank">setup instructions</a>.'); return; }
+      ({ docs, notes, identifiedDocs } = await fromPublicUrl(purls, $('purldate').value));
+    } else {
+      docs = [{ name: 'Pasted docs', old: $('o').value, now: $('n').value }];
+    }
+
+    rows = check(c, docs);
+    lastIdentifiedDocs = identifiedDocs;
+    lastNotes = notes;
+    lastYtId = videoId;
+    saveState();
+    renderResults(rows, notes, videoId, true, identifiedDocs);
+  } catch (e) {
+    renderError(e.message);
+  } finally {
+    btn.disabled = false; prog.hidden = true;
+  }
 };
-$('out').onchange=e=>{if(e.target.dataset.i)rows[e.target.dataset.i].status=e.target.value};
-$('csv').onclick=()=>{
- const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
- const keys=['at','text','term','new','doc','link','status'];
- const csv=[['Timestamp','Caption','Removed name','Suggested name','Doc','Doc link','Status'],...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='video-check-report.csv';a.click();
+
+/* ── Renders ─────────────────────────────────────────────── */
+function renderLoading() {
+  $('out').innerHTML = `<div class="welcome"><span class="welcome-icon">⏳</span><h2>Running check…</h2><p>Findings will appear here as docs are scanned.</p></div>`;
+}
+
+function renderError(msg) {
+  $('out').innerHTML = `<div class="welcome"><span class="welcome-icon">⚠️</span><h2>Something went wrong</h2><p>${msg}</p></div>`;
+}
+
+function renderResults(data, notes = [], ytId = null, scroll = false, identifiedDocs = null) {
+  const total = data.length;
+  const high = data.filter(r => r.conf === 'high').length;
+  const med = data.filter(r => r.conf === 'med').length;
+  const low = data.filter(r => r.conf === 'low').length;
+  const needsWork = data.filter(r => r.status === 'Needs re-recording').length;
+  const falseAlarm = data.filter(r => r.status === 'False alarm').length;
+
+  if (total === 0 && notes.length === 0) {
+    $('out').innerHTML = `
+      <div class="success-card">
+        <div class="icon">✅</div>
+        <h2>No removed names found in the captions</h2>
+        <p>This does not prove the video is fully up to date — only that no bold or code names were removed. Always do a manual spot-check.</p>
+      </div>`;
+    return;
+  }
+
+  // Identified docs panel (GitHub mode only)
+  let idDocsHtml = '';
+  if (identifiedDocs && identifiedDocs.length > 0) {
+    const sorted = [...identifiedDocs].sort((a, b) => b.score - a.score || b.termHits - a.termHits);
+    idDocsHtml = `
+      <details class="id-docs">
+        <summary>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" style="color:var(--accent)"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 010-1.5h1.75v-2h-8A1 1 0 003 13.25V4.75A2.5 2.5 0 012 2.5zM4.5 1A1 1 0 003 2v8.5h8.5V1H4.5z"/></svg>
+          ${sorted.length} doc${sorted.length === 1 ? '' : 's'} identified as relevant to this video
+        </summary>
+        <div class="id-docs-list">
+          ${sorted.map(d => `
+            <div class="id-doc-row">
+              <span class="id-doc-name"><a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.path)}</a></span>
+              <span class="id-doc-score">${d.termHits} term${d.termHits === 1 ? '' : 's'} matched</span>
+            </div>`).join('')}
+        </div>
+      </details>`;
+  }
+
+  const dashHtml = `
+    <div class="dashboard">
+      <div class="dash-top">
+        <div>
+          <div class="dash-title">${total} finding${total === 1 ? '' : 's'} to review</div>
+          <div class="dash-sub">${needsWork} need re-recording · ${falseAlarm} marked as false alarm · ${total - needsWork - falseAlarm} to review</div>
+        </div>
+        <div class="dash-actions">
+          <button class="btn btn-ghost btn-sm" id="dlCsv">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M7.25 1a.75.75 0 011.5 0v7.69l2.72-2.72a.75.75 0 111.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 111.06-1.06l2.72 2.72V1zM3 12.75A.75.75 0 013.75 12h8.5a.75.75 0 010 1.5h-8.5A.75.75 0 013 12.75z"/></svg>
+            CSV
+          </button>
+          <button class="btn btn-ghost btn-sm" id="dlMd">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M7.25 1a.75.75 0 011.5 0v7.69l2.72-2.72a.75.75 0 111.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 111.06-1.06l2.72 2.72V1zM3 12.75A.75.75 0 013.75 12h8.5a.75.75 0 010 1.5h-8.5A.75.75 0 013 12.75z"/></svg>
+            Markdown
+          </button>
+        </div>
+      </div>
+      <div class="dash-stats">
+        <div class="stat stat-total"><div class="stat-num">${total}</div><div class="stat-label">Total</div></div>
+        <div class="stat stat-high"><div class="stat-num">${high}</div><div class="stat-label">High</div></div>
+        <div class="stat stat-med"><div class="stat-num">${med}</div><div class="stat-label">Medium</div></div>
+        <div class="stat stat-low"><div class="stat-num">${low}</div><div class="stat-label">Low</div></div>
+      </div>
+    </div>
+    ${idDocsHtml}
+    ${notes.map(n => `<div class="result-note">⚠ ${esc(n)}</div>`).join('')}`;
+
+  const findingsHtml = data.map((r, i) => {
+    const tsHtml = ytId
+      ? `<a href="https://youtu.be/${ytId}?t=${secs(r.at)}" target="_blank" rel="noopener">${esc(r.at)}</a>`
+      : esc(r.at);
+    const diffHtml = r.suggest.name ? `
+      <div class="diff">
+        <div class="diff-cell diff-old">
+          <div class="diff-cell-label">Removed</div>
+          <div class="diff-name">${esc(r.term)}</div>
+          ${r.oldCtx ? `<div class="diff-ctx">${esc(r.oldCtx)}</div>` : ''}
+        </div>
+        <div class="diff-arrow">→</div>
+        <div class="diff-cell diff-new">
+          <div class="diff-cell-label">Suggested replacement</div>
+          <div class="diff-name">${esc(r.suggest.name)}</div>
+          ${r.suggest.ctx ? `<div class="diff-ctx">${esc(r.suggest.ctx)}</div>` : ''}
+        </div>
+      </div>` : `
+      <div class="diff">
+        <div class="diff-cell diff-old">
+          <div class="diff-cell-label">Removed name</div>
+          <div class="diff-name">${esc(r.term)}</div>
+          ${r.oldCtx ? `<div class="diff-ctx">${esc(r.oldCtx)}</div>` : ''}
+        </div>
+      </div>`;
+
+    return `
+      <div class="finding">
+        <div class="finding-header">
+          <span class="conf-badge conf-${r.conf}">${r.conf === 'high' ? 'High' : r.conf === 'med' ? 'Medium' : 'Low'}</span>
+          <span class="finding-ts">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm8-3.5a.75.75 0 01.75.75v3l1.75 1a.75.75 0 01-.75 1.3l-2-1.15a.75.75 0 01-.37-.65v-3.5A.75.75 0 018 4.5z"/></svg>
+            ${tsHtml}
+          </span>
+          <span class="finding-doc">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.doc)}</a>` : esc(r.doc)}</span>
+        </div>
+        <div class="finding-body">
+          <div class="finding-caption">${highlight(r.text, r.term)}</div>
+          ${diffHtml}
+          <div class="finding-footer">
+            <select class="status-select" data-i="${i}" aria-label="Status">
+              <option${r.status === 'To review' ? ' selected' : ''}>To review</option>
+              <option${r.status === 'Needs re-recording' ? ' selected' : ''}>Needs re-recording</option>
+              <option${r.status === 'False alarm' ? ' selected' : ''}>False alarm</option>
+            </select>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  $('out').innerHTML = dashHtml + findingsHtml;
+
+  $('out').querySelectorAll('select[data-i]').forEach(sel => {
+    sel.onchange = () => {
+      rows[+sel.dataset.i].status = sel.value;
+      saveState();
+      renderResults(rows, lastNotes, lastYtId, false, lastIdentifiedDocs);
+    };
+  });
+
+  const dlCsv = $('dlCsv'), dlMd = $('dlMd');
+  if (dlCsv) dlCsv.onclick = exportCsv;
+  if (dlMd) dlMd.onclick = exportMarkdown;
+
+  if (scroll) $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Exports ─────────────────────────────────────────────── */
+function exportCsv() {
+  const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+  const keys = ['at', 'text', 'term', 'suggest.name', 'doc', 'link', 'conf', 'status'];
+  const headers = ['Timestamp', 'Caption', 'Removed name', 'Suggested replacement', 'Doc', 'Doc link', 'Confidence', 'Status'];
+  const getVal = (r, k) => k.includes('.') ? k.split('.').reduce((o, p) => o?.[p], r) || '' : r[k];
+  const csv = [headers, ...rows.map(r => keys.map(k => getVal(r, k)))].map(r => r.map(cell).join(',')).join('\r\n');
+  download('\ufeff' + csv, 'video-check-report.csv', 'text/csv');
+}
+
+function exportMarkdown() {
+  const high = rows.filter(r => r.conf === 'high');
+  const med = rows.filter(r => r.conf === 'med');
+  const low = rows.filter(r => r.conf === 'low');
+  const section = (title, items) => !items.length ? '' :
+    `### ${title}\n\n` + items.map(r =>
+      `- **${r.at}** — \`${r.term}\` was removed${r.suggest.name ? ` → suggested: **${r.suggest.name}**` : ''}\n  > ${r.text}${r.link ? `\n  [${r.doc}](${r.link})` : ''}`
+    ).join('\n\n') + '\n\n';
+  const md = `## Stale Step Finder report\n\n${rows.length} finding${rows.length === 1 ? '' : 's'} · generated ${new Date().toLocaleDateString()}\n\n` +
+    section('High confidence', high) + section('Medium confidence', med) + section('Low confidence', low) +
+    `---\n_A person should verify every finding. The tool matches text, not meaning._\n`;
+  download(md, 'video-check-report.md', 'text/markdown');
+}
+
+function download(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename; a.click();
+}
+
+/* ── Tab switchers ───────────────────────────────────────── */
+function tabCaptions(yt) {
+  $('pcy').hidden = !yt; $('pcm').hidden = yt;
+  $('tcy').setAttribute('aria-pressed', yt); $('tcm').setAttribute('aria-pressed', !yt);
+}
+$('tcy').onclick = () => tabCaptions(true);
+$('tcm').onclick = () => tabCaptions(false);
+
+function tabDocs(mode) { // 'git' | 'url' | 'paste'
+  $('pg').hidden = mode !== 'git'; $('pu').hidden = mode !== 'url'; $('pp').hidden = mode !== 'paste';
+  $('tg').setAttribute('aria-pressed', mode === 'git');
+  $('tu').setAttribute('aria-pressed', mode === 'url');
+  $('tp').setAttribute('aria-pressed', mode === 'paste');
+}
+$('tg').onclick = () => tabDocs('git');
+$('tu').onclick = () => tabDocs('url');
+$('tp').onclick = () => tabDocs('paste');
+
+/* ── Public URL row management ───────────────────────────── */
+function makeUrlRow() {
+  const row = document.createElement('div');
+  row.className = 'url-row';
+  row.innerHTML = `<input type="url" placeholder="https://docs.example.com/page"><button type="button" class="rm-btn" aria-label="Remove URL" title="Remove">×</button>`;
+  row.querySelector('.rm-btn').onclick = () => {
+    const list = $('urlList');
+    if (list.children.length > 1) {
+      row.remove();
+      updateRmBtns();
+    }
+  };
+  return row;
+}
+
+function updateRmBtns() {
+  const btns = $('urlList').querySelectorAll('.rm-btn');
+  btns.forEach(b => { b.disabled = btns.length === 1; });
+}
+
+// Initialise with one row
+$('urlList').appendChild(makeUrlRow());
+updateRmBtns();
+
+$('addUrl').onclick = () => {
+  $('urlList').appendChild(makeUrlRow());
+  updateRmBtns();
+  $('urlList').lastElementChild.querySelector('input').focus();
 };
-function tab(git){$('pg').hidden=!git;$('pp').hidden=git;$('tg').setAttribute('aria-pressed',git);$('tp').setAttribute('aria-pressed',!git)}
-$('tg').onclick=()=>tab(true);$('tp').onclick=()=>tab(false);
-$('sample').onclick=()=>{
- $('u').value=$('v').value='';tab(false);
- $('c').value='1\n00:00:12,000 --> 00:00:17,000\nClick Create Report and give it a name.';
- $('o').value='1. Open **Reports**.\n2. Click **Create Report**.';
- $('n').value='1. Open **Reports**.\n2. Click **Add New**.';
- $('run').click();
+
+/* ── Show worker notices when WORKER_URL is empty ─────────── */
+if (!WORKER_URL) {
+  $('workerNoticeYt').hidden = false;
+  $('workerNoticeUrl').hidden = false;
+}
+
+/* ── Sample ──────────────────────────────────────────────── */
+$('sample').onclick = () => {
+  tabCaptions(false); tabDocs('paste');
+  $('c').value = '1\n00:00:12,000 --> 00:00:17,000\nClick Create Report and give it a name.\n\n2\n00:00:45,000 --> 00:00:51,000\nNow go to Reports and use the Export button to download.';
+  $('o').value = '## Reports\n\n1. Open **Reports**.\n2. Click **Create Report**.\n3. Use the **Export** button to download your data.';
+  $('n').value = '## Reports\n\n1. Open **Reports**.\n2. Click **Add New**.\n3. Use the **Download** button to export your data.';
+  $('run').click();
 };
+
+/* ── Load persisted state on boot ────────────────────────── */
+loadState();
 </script>
 </body>
 </html>

@@ -500,6 +500,96 @@
   color: #0f172a !important;
 }
 
+/* ── Tools Callout ─────────────────────────────────────── */
+.toolsCallout {
+  padding: 3.5rem 2rem;
+  background: linear-gradient(135deg, #082f49 0%, #0c4a6e 50%, #082f49 100%);
+  border-top: 1px solid #0369a1;
+  border-bottom: 1px solid #0369a1;
+}
+
+[data-theme='light'] .toolsCallout {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
+  border-top: 1px solid #bae6fd;
+  border-bottom: 1px solid #bae6fd;
+}
+
+.toolsCalloutInner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.toolsCalloutText {
+  flex: 1;
+  min-width: 260px;
+}
+
+.toolsCalloutLabel {
+  display: inline-block;
+  color: #38bdf8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+[data-theme='light'] .toolsCalloutLabel {
+  color: #0369a1;
+}
+
+.toolsCalloutTitle {
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  color: #f0f9ff !important;
+  margin: 0 0 0.75rem !important;
+  line-height: 1.2 !important;
+}
+
+[data-theme='light'] .toolsCalloutTitle {
+  color: #0c4a6e !important;
+}
+
+.toolsCalloutDesc {
+  color: #7dd3fc;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 520px;
+}
+
+[data-theme='light'] .toolsCalloutDesc {
+  color: #0369a1;
+}
+
+.toolsCalloutBtn {
+  display: inline-flex;
+  align-items: center;
+  background: #38bdf8;
+  color: #0f172a !important;
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  border: 2px solid #38bdf8;
+  flex-shrink: 0;
+}
+
+.toolsCalloutBtn:hover {
+  background: #7dd3fc;
+  border-color: #7dd3fc;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+}
+
 /* ── Contact ───────────────────────────────────────────── */
 .contact {
   padding: 5rem 2rem;

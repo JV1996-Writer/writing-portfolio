@@ -1,6 +1,6 @@
 ---
-title: DX Audit—Stripe, GitHub, Twilio, and SumoLogic
-description: A structured Developer Experience audit comparing Stripe, GitHub, Twilio, and SumoLogic API documentation across six pillars—Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals. Includes actionable improvement proposals.
+title: DX Audit
+description: "A structured Developer Experience audit comparing Stripe, GitHub, Twilio, and SumoLogic API documentation across six pillars: Onboarding, Navigation, Code Samples, Error Docs, Consistency, and Trust Signals. Includes actionable improvement proposals."
 keywords: [DX audit, API documentation, Developer Experience, Stripe, GitHub, Twilio, SumoLogic, OpenAPI, documentation engineering]
 tags: [DX, API, Audit, Documentation Engineering]
 custom_edit_url: null
@@ -73,6 +73,10 @@ head:
       }
 ---
 
+This audit evaluates the API documentation of four platforms: **Stripe, GitHub, Twilio, and SumoLogic**, using a structured six-pillar Developer Experience framework. Each pillar is scored 1 to 5 to surface where friction exists, what each platform does well, and where targeted improvements deliver the most value for developers integrating an API for the first time.
+
+The audit takes the perspective of a developer, not a writer. It prioritises the first 30 minutes of an integration attempt: authentication, the first successful request, and error recovery, because that window determines whether a developer continues or abandons the integration. SumoLogic receives the most detailed improvement proposals, as it represents the documentation environment closest to real-world day-to-day work.
+
 ## What is a DX Audit and why does it matter?
 
 As a Documentation Engineer, one of the most valuable skills is the ability to assess API documentation not just as a writer, but as a developer. This audit applies a structured Developer Experience (DX) framework to four industry-relevant API documentation sites: Stripe, GitHub, Twilio, and SumoLogic.
@@ -118,7 +122,7 @@ Twilio's changelog is detailed and well-maintained. Error documentation is the s
 
 ### Where does Twilio API documentation fall short?
 
-**The Trust Cascade Effect—A critical DX finding**
+**The Trust Cascade Effect: a critical DX finding**
 
 Twilio's audit revealed an important DX phenomenon, calling it the Trust Cascade Effect. Because onboarding and navigation score 1/5, developers lose trust in the platform before they reach the content that's actually well done. Twilio's error docs score 4/5, but by the time a developer reaches them, the damage is done. Poor first impressions contaminate perception of everything that follows.
 
