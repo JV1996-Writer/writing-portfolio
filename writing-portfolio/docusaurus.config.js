@@ -198,7 +198,7 @@ presets: [
         {
           type: 'html',
           position: 'right',
-          value: '<a href="/writing-portfolio/tools/video-doc-checker.html" class="navbar-try-btn">Try it Free</a>',
+          value: '<a href="/writing-portfolio/tools/video-doc-checker.html" class="navbar-try-btn">Try Stale Step Finder →</a>',
         },
         {
           type: 'dropdown',
