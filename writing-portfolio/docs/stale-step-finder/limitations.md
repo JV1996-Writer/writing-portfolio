@@ -7,9 +7,7 @@ sidebar_position: 5
 custom_edit_url: null
 ---
 
-**Stale Step Finder matches text. It cannot see the screen, hear tone, or judge meaning. Every finding is a candidate for human review, not a confirmed defect.**
-
----
+Stale Step Finder matches text. It cannot see the screen, hear tone, or judge meaning. Every finding is a candidate for human review, not a confirmed defect.
 
 ## What the tool cannot detect
 

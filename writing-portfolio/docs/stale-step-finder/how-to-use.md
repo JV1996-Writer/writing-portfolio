@@ -7,11 +7,7 @@ sidebar_position: 2
 custom_edit_url: null
 ---
 
-**Run Stale Step Finder in four steps: add captions, add a docs source, run the check, review the findings.**
-
-<a href="/writing-portfolio/tools/video-doc-checker.html">Open Stale Step Finder →</a>
-
----
+Run Stale Step Finder in four steps: add captions, add a docs source, run the check, review the findings.
 
 ## Step 1: Add captions
 
@@ -91,16 +87,16 @@ Click **Run check**. A progress indicator shows what the tool is doing. For larg
 
 The results panel shows:
 
-- **Dashboard** — total findings, breakdown by confidence (High, Medium, Low), and counts by status.
-- **Identified docs** (GitHub and Public URL modes) — a collapsible list of every doc matched and how many terms it shared with the captions.
-- **Findings** — one card per stale timestamp, sorted by confidence then timestamp.
+- **Dashboard:** total findings, breakdown by confidence (High, Medium, Low), and counts by status.
+- **Identified docs** (GitHub and Public URL modes): a collapsible list of every doc matched and how many terms it shared with the captions.
+- **Findings:** one card per stale timestamp, sorted by confidence then timestamp.
 
 Each finding card shows:
-- **Timestamp** — links to that exact moment in YouTube if a video URL was provided.
-- **Confidence badge** — High, Medium, or Low.
-- **Caption excerpt** — the caption text with the removed name highlighted.
-- **Diff view** — the removed name on the left, suggested replacement (if found) on the right.
-- **Status selector** — mark each finding as **To review**, **Needs re-recording**, or **False alarm**.
+- **Timestamp:** links to that exact moment in YouTube if a video URL was provided.
+- **Confidence badge:** High, Medium, or Low.
+- **Caption excerpt:** the caption text with the removed name highlighted.
+- **Diff view:** the removed name on the left, suggested replacement (if found) on the right.
+- **Status selector:** mark each finding as **To review**, **Needs re-recording**, or **False alarm**.
 
 Change the status on any finding and the dashboard updates immediately.
 
@@ -110,8 +106,8 @@ Change the status on any finding and the dashboard updates immediately.
 
 Use the **CSV** or **Markdown** buttons in the dashboard to download a report.
 
-- **CSV** — one row per finding, ready to paste into a ticket or spreadsheet.
-- **Markdown** — grouped by confidence level, formatted for a GitHub issue or Slack message.
+- **CSV:** one row per finding, ready to paste into a ticket or spreadsheet.
+- **Markdown:** grouped by confidence level, formatted for a GitHub issue or Slack message.
 
 The report includes timestamp, caption text, removed name, suggested replacement, doc link, confidence, and status.
 

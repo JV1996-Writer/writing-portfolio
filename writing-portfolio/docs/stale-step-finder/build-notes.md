@@ -7,9 +7,7 @@ sidebar_position: 4
 custom_edit_url: null
 ---
 
-**Stale Step Finder started from the problem — not the technology. The tooling followed from what the problem required.**
-
----
+Stale Step Finder started from the problem, not the technology. The tooling followed from what the problem required.
 
 ## The starting point
 
@@ -47,9 +45,9 @@ This led directly to the tool's architecture: extract names from docs, compare t
 
 GitHub's REST API provides all the data the tool needs without an API key:
 
-- `GET /repos/{owner}/{repo}/commits?sha={branch}&until={date}&per_page=1` — find the commit SHA closest to the recording date
-- `GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1` — get the full file tree at a given commit
-- `GET raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}` — download raw file content
+- `GET /repos/{owner}/{repo}/commits?sha={branch}&until={date}&per_page=1`: finds the commit SHA closest to the recording date
+- `GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1`: gets the full file tree at a given commit
+- `GET raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}`: downloads raw file content
 
 The unauthenticated rate limit is 60 requests per hour per IP. For large repos with hundreds of changed files, this can be reached. The tool caps at 300 files and batches requests 10 at a time to reduce the likelihood of hitting the limit.
 
@@ -68,7 +66,7 @@ If a snapshot exists near the requested date, the response returns the archived 
 YouTube does not provide a public caption API for unauthenticated use. The InnerTube API (YouTube's internal client API) returns `LOGIN_REQUIRED` or `UNPLAYABLE` for most videos when called from a server context. The approach used here:
 
 1. Fetch the YouTube watch page with a browser-like `User-Agent` header
-2. Parse the embedded `ytInitialPlayerResponse` JSON using balanced-brace extraction (not a full JSON parser — the response is too large)
+2. Parse the embedded `ytInitialPlayerResponse` JSON using balanced-brace extraction (not a full JSON parser; the response is too large)
 3. Extract `captionTracks[].baseUrl` from the parsed data
 4. Fetch the VTT caption file using the same session cookies returned by the watch page
 
@@ -117,7 +115,7 @@ A single file can be checked into a GitHub Pages repo and served immediately wit
 ## FAQ
 
 **Why Claude wrote the code and not a framework or template?**
-The tool had specific requirements: no build step, no dependencies, a single deployable file, and a UI that matched a specific design. Describing the specification in detail and having Claude generate the code from it produced a working tool faster than finding and adapting an existing framework. The human work was in defining what the tool needed to do — the documentation problem, the confidence model, the UX for triaging findings.
+The tool had specific requirements: no build step, no dependencies, a single deployable file, and a UI that matched a specific design. Describing the specification in detail and having Claude generate the code from it produced a working tool faster than finding and adapting an existing framework. The human work was in defining what the tool needed to do: the documentation problem, the confidence model, and the UX for triaging findings.
 
 **How long did it take to build?**
 The Paste mode (v1) took about two sessions to specify and refine. The v2 additions (Worker, GitHub mode, Public URL, TF-IDF) were built iteratively across multiple sessions, with each feature added after the previous one was working and tested.

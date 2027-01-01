@@ -7,9 +7,7 @@ sidebar_position: 3
 custom_edit_url: null
 ---
 
-**Stale Step Finder is a single HTML file with JavaScript running entirely in the browser. An optional Cloudflare Worker handles two tasks that require a server: fetching YouTube captions and proxying public URLs past CORS restrictions.**
-
----
+Stale Step Finder is a single HTML file with JavaScript running entirely in the browser. An optional Cloudflare Worker handles two tasks that require a server: fetching YouTube captions and proxying public URLs past CORS restrictions.
 
 ## System diagram
 
@@ -71,8 +69,8 @@ A single static HTML file with no build step and no external dependencies beyond
 
 A lightweight proxy deployed on Cloudflare's free tier (100,000 requests per day). It handles two browser restrictions:
 
-- **CORS** — browsers block cross-origin requests to YouTube and arbitrary doc sites
-- **YouTube server-side access** — fetching captions from `youtube.com` requires browser-like headers and session cookies, which the Worker can send
+- **CORS:** browsers block cross-origin requests to YouTube and arbitrary doc sites
+- **YouTube server-side access:** fetching captions from `youtube.com` requires browser-like headers and session cookies, which the Worker can send
 
 The Worker is not required for GitHub or Paste modes. Those use public APIs and text respectively, and both work without any proxy.
 
@@ -85,10 +83,10 @@ The Worker is not required for GitHub or Paste modes. Those use public APIs and 
 
 **Security measures in the Worker:**
 
-- **Origin check** — requests are rejected unless `Origin` or `Referer` matches the portfolio domain or localhost
-- **SSRF protection** — `localhost`, `127.0.0.1`, private IP ranges (`10.x`, `192.168.x`, `172.16–31.x`), and cloud metadata endpoints (`169.254.169.254`) are blocked
-- **Protocol check** — only `http:` and `https:` are accepted; `file://`, `ftp://`, and internal schemes are rejected
-- **Size cap** — responses larger than 2 MB are aborted
+- **Origin check:** requests are rejected unless `Origin` or `Referer` matches the portfolio domain or localhost
+- **SSRF protection:** `localhost`, `127.0.0.1`, private IP ranges (`10.x`, `192.168.x`, `172.16–31.x`), and cloud metadata endpoints (`169.254.169.254`) are blocked
+- **Protocol check:** only `http:` and `https:` are accepted; `file://`, `ftp://`, and internal schemes are rejected
+- **Size cap:** responses larger than 2 MB are aborted
 
 ---
 
@@ -192,9 +190,9 @@ Each finding is rated using two signals:
 A two-word term with strong context overlap scores High. A single-word term with no overlapping context words scores Low.
 
 Ratings map to raw scores as:
-- **High** — raw score ≥ 0.55, or the term is two or more words
-- **Medium** — raw score 0.25–0.54
-- **Low** — raw score below 0.25
+- **High:** raw score ≥ 0.55, or the term is two or more words
+- **Medium:** raw score 0.25–0.54
+- **Low:** raw score below 0.25
 
 ---
 

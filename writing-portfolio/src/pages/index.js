@@ -74,7 +74,7 @@ const portfolio = [
     tags: ['Browser Tool', 'JavaScript', 'Documentation Engineering'],
     links: [
       { label: '🔍 Try the Tool', href: '/writing-portfolio/tools/video-doc-checker.html' },
-      { label: '📖 How It Works', to: '/docs/stale-step-finder' },
+      { label: '📖 How It Works', to: '/docs/stale-step-finder/intro' },
     ],
     badge: 'Portfolio Piece #2',
     soon: false,

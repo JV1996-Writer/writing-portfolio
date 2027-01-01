@@ -7,9 +7,7 @@ sidebar_position: 6
 custom_edit_url: null
 ---
 
-**Stale Step Finder is most useful at the point where your docs and your videos diverge. Here are the scenarios where it catches what manual review misses.**
-
----
+Stale Step Finder is most useful at the point where your docs and your videos diverge. Here are the scenarios where it catches what manual review misses.
 
 ## Product rename after a rebrand
 

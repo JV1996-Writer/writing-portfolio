@@ -50,7 +50,7 @@ head:
       }
 ---
 
-**Stale Step Finder flags the timestamps in a tutorial video where a step no longer matches your current documentation.** It is free, runs in your browser, and has no ongoing cost.
+Stale Step Finder flags the timestamps in a tutorial video where a step no longer matches your current documentation. It is free, runs in your browser, and has no ongoing cost.
 
 :::tip Try it now
 
@@ -68,16 +68,16 @@ Docs are easy to update when a product changes. Tutorial videos are not. An outd
 
 Stale Step Finder compares the text in your video captions against two versions of a doc: the version at the time of recording and the current version. It looks for names written in **bold** or `code` that were removed between those two versions and searches the captions for any match. Each match becomes a finding with a timestamp link, a suggested replacement, and a confidence rating.
 
-**Captions source (choose one):**
-- **YouTube URL** — auto-fetches captions via a Cloudflare Worker (works for videos with manually uploaded captions)
-- **Manual** — upload a `.srt` or `.vtt` file, or paste captions directly
+Captions source (choose one):
+- **YouTube URL:** auto-fetches captions via a Cloudflare Worker (works for videos with manually uploaded captions)
+- **Manual:** upload a `.srt` or `.vtt` file, or paste captions directly
 
-**Docs source (choose one):**
-- **GitHub** — paste a public repo URL; the tool fetches the commit history, auto-discovers relevant docs using TF-IDF scoring, and checks only those docs
-- **Public URL** — paste one or more doc page URLs; the tool fetches each page and uses the Wayback Machine to retrieve the version from around the recording date
-- **Paste** — paste old and new doc text directly
+Docs source (choose one):
+- **GitHub:** paste a public repo URL; the tool fetches the commit history, auto-discovers relevant docs using TF-IDF scoring, and checks only those docs
+- **Public URL:** paste one or more doc page URLs; the tool fetches each page and uses the Wayback Machine to retrieve the version from around the recording date
+- **Paste:** paste old and new doc text directly
 
-**Output:**
+Output:
 - Dashboard showing total findings by confidence (High, Medium, Low)
 - Identified docs panel listing every doc matched and how many terms it shared with the captions
 - Per-finding diff view: removed name, suggested replacement, caption excerpt with the term highlighted
