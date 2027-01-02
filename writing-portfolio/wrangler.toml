@@ -1,0 +1,6 @@
+name = "stale-step-finder"
+main = "static/tools/worker.js"
+compatibility_date = "2026-12-17"
+
+[ai]
+binding = "AI"

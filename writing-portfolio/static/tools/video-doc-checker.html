@@ -427,6 +427,46 @@ details[open] summary::before{transform:rotate(90deg)}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+/* ── AI elements ─────────────────────────────────────────── */
+.ai-badge{
+  font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:.1rem .45rem;border-radius:999px;
+  background:var(--info-bg);color:var(--info-text);border:1px solid var(--info-bd);
+  flex-shrink:0;
+}
+.ai-explanation{
+  background:var(--info-bg);border:1px solid var(--info-bd);
+  border-radius:var(--r-xs);padding:.6rem .85rem;
+  font-size:.78rem;color:var(--info-text);line-height:1.5;margin-top:.75rem;
+}
+.ai-explanation-label{
+  font-size:.65rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:.25rem;opacity:.8;display:block;
+}
+.ai-enhance-banner{
+  background:var(--info-bg);border:1px solid var(--info-bd);
+  border-radius:var(--r-sm);padding:.65rem .9rem;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.75rem;margin-bottom:.75rem;font-size:.78rem;
+  color:var(--info-text);flex-wrap:wrap;
+}
+.ai-section-header{
+  background:var(--info-bg);border:1px solid var(--info-bd);
+  border-radius:var(--r);padding:1rem 1.4rem;margin-bottom:.75rem;
+  box-shadow:var(--sh);
+}
+.ai-section-title{font-size:.9rem;font-weight:800;color:var(--info-text);margin-bottom:.15rem}
+.ai-section-sub{font-size:.75rem;color:var(--info-text);opacity:.8}
+.finding-ai{border-left:3px solid var(--info-bd)}
+.upload-hint{font-size:.72rem;color:var(--subtle);margin-top:.3rem;line-height:1.45}
+.record-section{border-top:1px solid var(--line);padding-top:.85rem;margin-top:.5rem}
+.capture-status{margin-top:.5rem}
+.ai-toggle-row{
+  display:flex;align-items:center;gap:.4rem;
+  font-size:.75rem;font-weight:600;color:var(--mute);
+  cursor:pointer;margin-left:auto;user-select:none;
+}
+.ai-toggle-row input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
 </style>
 </head>
 <body>
@@ -434,7 +474,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <!-- Header -->
 <header class="hdr">
   <div class="hdr-inner">
-    <a href="/writing-portfolio/tools/video-doc-checker.html" class="hdr-logo">Stale Step Finder <span>v1</span></a>
+    <a href="/writing-portfolio/tools/video-doc-checker.html" class="hdr-logo">Stale Step Finder <span>v2</span></a>
     <div class="hdr-right">
       <button class="theme-btn" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
         <span id="themeIcon">🌙</span>
@@ -478,7 +518,8 @@ details[open] summary::before{transform:rotate(90deg)}
           </div>
           <div class="tab-bar">
             <button id="tcy" aria-pressed="false">YouTube URL</button>
-            <button id="tcm" aria-pressed="true">Manual (.srt / .vtt)</button>
+            <button id="tcm" aria-pressed="true">Manual</button>
+            <button id="tcu" aria-pressed="false">Upload</button>
           </div>
 
           <!-- YouTube URL tab -->
@@ -514,8 +555,30 @@ details[open] summary::before{transform:rotate(90deg)}
                 </div>
               </div>
             </details>
+            <!-- Record from tab -->
+            <div class="record-section">
+              <button type="button" class="btn btn-ghost btn-sm" id="tabCapture" style="width:100%;justify-content:center">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="8" cy="8" r="3"/></svg>
+                Record from browser tab
+              </button>
+              <div class="upload-hint">Play any video in another tab — Wistia, Loom, any browser video. Click record, share the tab with audio, play the video, then stop. Audio is transcribed by Whisper AI.</div>
+              <div id="captureStatus" class="capture-status" hidden></div>
+            </div>
           </div>
         </div>
+
+          <!-- Upload audio/video tab -->
+          <div id="pcu" hidden>
+            <div class="notice notice-warn">
+              Max file size: 25 MB. For longer recordings, use the <strong>Record from tab</strong> option in the Manual tab — it works with Wistia, Loom, and any browser video.
+            </div>
+            <div class="field">
+              <label for="uploadFile">Upload audio or video file</label>
+              <input type="file" id="uploadFile" accept="audio/*,video/*,.mp4,.mov,.mp3,.m4a,.wav,.webm,.ogg">
+              <div class="upload-hint">Accepts .mp4, .mov, .mp3, .m4a, .wav, .webm — max 25 MB. The audio is transcribed by Whisper AI via the Cloudflare Worker.</div>
+            </div>
+            <div id="transcribeStatus" hidden></div>
+          </div>
 
         <!-- Section 2: Docs source -->
         <div class="panel-section">
@@ -590,6 +653,11 @@ details[open] summary::before{transform:rotate(90deg)}
             <div class="spinner"></div>
             <span id="progText">Checking…</span>
           </div>
+          <label class="ai-toggle-row" title="Uses Llama 3 (Cloudflare AI) to semantically compare captions against your docs — catches renamed steps, reworded instructions, and structural changes that text matching misses.">
+            <input type="checkbox" id="aiMode">
+            <span>AI analyze</span>
+            <span class="info-tip" data-tip="Llama 3 finds renames, reworded steps, and structural changes. Uses ~500–2000 neurons per check (free tier: 10,000/day).">i</span>
+          </label>
         </div>
 
       </div><!-- /panel -->
@@ -873,6 +941,8 @@ let rows = [];
 let lastIdentifiedDocs = null;
 let lastNotes = [];
 let lastYtId = null;
+let lastCues = [];
+let lastDocs = [];
 
 /* ── Persist to localStorage ─────────────────────────────── */
 function saveState() {
@@ -900,16 +970,18 @@ document.querySelectorAll('input[type=file]').forEach(f => f.onchange = async ()
 /* ── Run ─────────────────────────────────────────────────── */
 $('run').onclick = async () => {
   const btn = $('run'), prog = $('prog');
-  rows = []; lastIdentifiedDocs = null; lastNotes = []; lastYtId = null;
+  rows = []; lastIdentifiedDocs = null; lastNotes = []; lastYtId = null; lastCues = []; lastDocs = [];
   btn.disabled = true; prog.hidden = false;
   $('progText').textContent = 'Checking…';
   renderLoading();
 
   try {
     // Determine captions source
-    const ytTab = $('tcy').getAttribute('aria-pressed') === 'true';
+    const ytTab  = $('tcy').getAttribute('aria-pressed') === 'true';
+    const uplTab = $('tcu').getAttribute('aria-pressed') === 'true';
     let captionText = '';
     let videoId = null;
+    let parsedCues = null; // set when we have pre-parsed cues (Whisper segments)
 
     if (ytTab) {
       const ytUrl = $('yt').value.trim();
@@ -918,6 +990,14 @@ $('run').onclick = async () => {
       const { vtt, videoId: vid } = await fetchTranscript(ytUrl);
       captionText = vtt;
       videoId = vid;
+    } else if (uplTab) {
+      const file = $('uploadFile').files[0];
+      if (!file) { renderError('Select an audio or video file in the Upload tab.'); return; }
+      if (!WORKER_URL) { renderError('Audio transcription requires a Cloudflare Worker. See the <a href="/writing-portfolio/docs/stale-step-finder/architecture#cloudflare-worker-workerjs" target="_blank">setup instructions</a>.'); return; }
+      const data = await transcribeFile(file);
+      parsedCues = segsToCues(data.segments || []);
+      captionText = data.text || '';
+      if (!parsedCues.length && !captionText) { renderError('Whisper returned an empty transcript. Check that the file has audio.'); return; }
     } else {
       captionText = $('c').value;
       const manualYt = $('v').value.trim();
@@ -925,8 +1005,8 @@ $('run').onclick = async () => {
       if (manualYt && !videoId) { renderError('That does not look like a YouTube link. Leave it empty or correct it.'); return; }
     }
 
-    const c = cues(captionText);
-    if (!c.length) { renderError('No timestamps found. Add captions in .srt or .vtt format.'); return; }
+    const c = parsedCues || cues(captionText);
+    if (!c.length) { renderError('No timestamps found. Add captions in .srt or .vtt format, or use the Upload tab.'); return; }
 
     // Determine docs source
     const gitTab = $('tg').getAttribute('aria-pressed') === 'true';
@@ -950,8 +1030,25 @@ $('run').onclick = async () => {
     lastIdentifiedDocs = identifiedDocs;
     lastNotes = notes;
     lastYtId = videoId;
+    lastCues = c;
+    lastDocs = docs;
     saveState();
     renderResults(rows, notes, videoId, true, identifiedDocs);
+
+    // Auto-run AI if toggle is on
+    if ($('aiMode').checked && WORKER_URL) {
+      try {
+        $('prog').hidden = false;
+        const aiFindings = await runAiCheck(c, docs);
+        renderAiResults(aiFindings);
+      } catch(e) {
+        const aiSection = document.createElement('div');
+        aiSection.innerHTML = `<div class="notice notice-warn" style="margin-top:.5rem">AI analysis failed: ${esc(e.message)}</div>`;
+        $('out').appendChild(aiSection);
+      } finally {
+        $('prog').hidden = true;
+      }
+    }
   } catch (e) {
     renderError(e.message);
   } finally {
@@ -1084,7 +1181,34 @@ function renderResults(data, notes = [], ytId = null, scroll = false, identified
       </div>`;
   }).join('');
 
-  $('out').innerHTML = dashHtml + findingsHtml;
+  // Add "Enhance with AI" banner when AI mode is off and worker is available
+  const aiEnhanceBanner = (!$('aiMode').checked && WORKER_URL)
+    ? `<div class="ai-enhance-banner" id="aiEnhanceBanner">
+        <span>🤖 <strong>AI analyze</strong> can find renamed steps, reworded instructions, and structural changes that text matching misses.</span>
+        <button class="btn btn-outline btn-sm" id="aiEnhanceBtn">Run AI analysis</button>
+       </div>`
+    : '';
+
+  $('out').innerHTML = aiEnhanceBanner + dashHtml + findingsHtml;
+
+  const aiEnhanceBtn = $('aiEnhanceBtn');
+  if (aiEnhanceBtn) {
+    aiEnhanceBtn.onclick = async () => {
+      aiEnhanceBtn.disabled = true;
+      aiEnhanceBtn.textContent = 'Analyzing…';
+      $('prog').hidden = false;
+      try {
+        const aiFindings = await runAiCheck(lastCues, lastDocs);
+        renderAiResults(aiFindings);
+      } catch(e) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<div class="notice notice-warn" style="margin:.5rem 0">AI analysis failed: ${esc(e.message)}</div>`;
+        $('out').appendChild(wrap);
+      } finally {
+        $('prog').hidden = true;
+      }
+    };
+  }
 
   $('out').querySelectorAll('select[data-i]').forEach(sel => {
     sel.onchange = () => {
@@ -1131,13 +1255,146 @@ function download(content, filename, type) {
   a.download = filename; a.click();
 }
 
-/* ── Tab switchers ───────────────────────────────────────── */
-function tabCaptions(yt) {
-  $('pcy').hidden = !yt; $('pcm').hidden = yt;
-  $('tcy').setAttribute('aria-pressed', yt); $('tcm').setAttribute('aria-pressed', !yt);
+/* ── Whisper helpers ─────────────────────────────────────── */
+function secondsToTs(s){
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=Math.floor(s%60);
+  return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
 }
-$('tcy').onclick = () => tabCaptions(true);
-$('tcm').onclick = () => tabCaptions(false);
+function segsToCues(segs){
+  if(!segs||!segs.length)return[];
+  return segs.map(s=>({at:secondsToTs(s.start||0),text:(s.text||'').trim()})).filter(c=>c.text);
+}
+
+/* ── Transcribe audio/video file via Worker ──────────────── */
+async function transcribeFile(file){
+  if(!WORKER_URL)throw new Error('Transcription requires the Cloudflare Worker. See the setup docs.');
+  $('progText').textContent='Sending to Whisper AI…';
+  const form=new FormData();
+  form.append('file',file,file.name||'audio.webm');
+  const r=await fetch(`${WORKER_URL}?action=transcribe`,{method:'POST',body:form});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||`Transcription failed (${r.status})`);}
+  const data=await r.json();
+  if(!data.text&&!data.segments?.length)throw new Error('Whisper returned an empty transcript. Check that the file contains audio.');
+  return data;
+}
+
+/* ── Record audio from a browser tab ────────────────────── */
+async function startTabCapture(){
+  if(!navigator.mediaDevices?.getDisplayMedia)
+    throw new Error('Screen capture is not supported in this browser. Use Chrome or Edge.');
+  const displayStream=await navigator.mediaDevices.getDisplayMedia({
+    video:true, // required by the spec — we stop the track immediately
+    audio:{echoCancellation:false,noiseSuppression:false}
+  });
+  displayStream.getVideoTracks().forEach(t=>t.stop());
+  const audioTracks=displayStream.getAudioTracks();
+  if(!audioTracks.length){
+    displayStream.getTracks().forEach(t=>t.stop());
+    throw new Error('No audio captured. When the browser prompt appears, make sure to check "Share tab audio".');
+  }
+  const audioStream=new MediaStream(audioTracks);
+  const mimeType=['audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const recorder=new MediaRecorder(audioStream,mimeType?{mimeType}:{});
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+
+  const status=$('captureStatus');
+  status.hidden=false;
+  status.className='notice notice-info';
+  status.innerHTML='🔴 Recording… Play your video now. <button class="btn btn-xs btn-ghost" id="stopCapture" style="margin-left:.5rem">Stop &amp; transcribe</button>';
+  $('stopCapture').onclick=()=>recorder.stop();
+  audioTracks[0].onended=()=>recorder.stop();
+
+  return new Promise((resolve,reject)=>{
+    recorder.onstop=async()=>{
+      audioStream.getTracks().forEach(t=>t.stop());
+      status.innerHTML='⏳ Sending to Whisper AI for transcription…';
+      try{
+        const blob=new Blob(chunks,{type:mimeType||'audio/webm'});
+        const file=new File([blob],'recording.webm',{type:blob.type});
+        resolve(file);
+      }catch(e){reject(e);}
+    };
+    recorder.onerror=e=>reject(e.error||new Error('Recording failed.'));
+    recorder.start(1000);
+  });
+}
+
+/* ── AI semantic check ────────────────────────────────────── */
+async function runAiCheck(cuesArr,docs){
+  if(!WORKER_URL)throw new Error('AI check requires the Cloudflare Worker.');
+  const captionText=cuesArr.map(q=>`[${q.at}] ${q.text}`).join('\n');
+  const all=[];
+  for(const d of docs){
+    $('progText').textContent=`AI analyzing${docs.length>1?' '+d.name:''}…`;
+    const r=await fetch(`${WORKER_URL}?action=ai-check`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({captions:captionText,docText:d.now||d.old||'',docName:d.name})
+    });
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||`AI check failed (${r.status})`);}
+    const data=await r.json();
+    for(const f of(data.findings||[])){all.push({...f,doc:d.name,link:d.link||'',source:'ai'});}
+  }
+  return all;
+}
+
+/* ── Render AI findings section ──────────────────────────── */
+function renderAiResults(aiFindings){
+  const banner=$('out').querySelector('.ai-enhance-banner');
+  if(banner)banner.remove();
+
+  const wrap=document.createElement('div');
+  wrap.id='aiSection';
+
+  if(!aiFindings.length){
+    wrap.innerHTML=`<div class="ai-section-header"><div class="ai-section-title">🤖 AI found no additional issues</div><div class="ai-section-sub">No renamed steps, reworded instructions, or structural mismatches detected beyond the text-match results above.</div></div>`;
+    $('out').appendChild(wrap);
+    return;
+  }
+
+  const cards=aiFindings.map(f=>{
+    const confClass=f.confidence==='high'?'conf-high':f.confidence==='medium'||f.confidence==='med'?'conf-med':'conf-low';
+    const confLabel=f.confidence==='high'?'High':f.confidence==='medium'||f.confidence==='med'?'Medium':'Low';
+    const hasEquiv=f.current_equivalent&&f.current_equivalent.toLowerCase()!=='removed';
+    return`<div class="finding finding-ai">
+      <div class="finding-header">
+        <span class="conf-badge ${confClass}">${confLabel}</span>
+        <span class="ai-badge">AI</span>
+        <span class="finding-ts">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm8-3.5a.75.75 0 01.75.75v3l1.75 1a.75.75 0 01-.75 1.3l-2-1.15a.75.75 0 01-.37-.65v-3.5A.75.75 0 018 4.5z"/></svg>
+          ${esc(f.timestamp||'—')}
+        </span>
+        <span class="finding-doc">${f.link?`<a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.doc)}</a>`:esc(f.doc||'')}</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-caption">${esc(f.caption_text||'')}</div>
+        <div class="diff">
+          <div class="diff-cell diff-old">
+            <div class="diff-cell-label">Stale</div>
+            <div class="diff-name">${esc(f.stale_element||'')}</div>
+          </div>
+          ${hasEquiv?`<div class="diff-arrow">→</div><div class="diff-cell diff-new"><div class="diff-cell-label">Current</div><div class="diff-name">${esc(f.current_equivalent)}</div></div>`:`<div class="diff-cell diff-old"><div class="diff-cell-label">Status</div><div class="diff-name">Removed — no equivalent found</div></div>`}
+        </div>
+        <div class="ai-explanation"><span class="ai-explanation-label">🤖 AI explanation</span>${esc(f.explanation||'')}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML=`<div class="ai-section-header"><div class="ai-section-title">🤖 ${aiFindings.length} additional finding${aiFindings.length===1?'':'s'} from AI analysis</div><div class="ai-section-sub">Semantic comparison found issues that text matching missed — renamed steps, reworded instructions, structural changes.</div></div>${cards}`;
+  $('out').appendChild(wrap);
+}
+
+/* ── Tab switchers ───────────────────────────────────────── */
+function tabCaptions(mode){ // 'yt' | 'manual' | 'upload'
+  $('pcy').hidden=mode!=='yt';$('pcm').hidden=mode!=='manual';$('pcu').hidden=mode!=='upload';
+  $('tcy').setAttribute('aria-pressed',mode==='yt');
+  $('tcm').setAttribute('aria-pressed',mode==='manual');
+  $('tcu').setAttribute('aria-pressed',mode==='upload');
+}
+$('tcy').onclick=()=>tabCaptions('yt');
+$('tcm').onclick=()=>tabCaptions('manual');
+$('tcu').onclick=()=>tabCaptions('upload');
 
 function tabDocs(mode) { // 'git' | 'url' | 'paste'
   $('pg').hidden = mode !== 'git'; $('pu').hidden = mode !== 'url'; $('pp').hidden = mode !== 'paste';
@@ -1148,6 +1405,37 @@ function tabDocs(mode) { // 'git' | 'url' | 'paste'
 $('tg').onclick = () => tabDocs('git');
 $('tu').onclick = () => tabDocs('url');
 $('tp').onclick = () => tabDocs('paste');
+
+/* ── Tab capture handler ─────────────────────────────────── */
+$('tabCapture').onclick = async () => {
+  const status = $('captureStatus');
+  try {
+    const file = await startTabCapture();
+    if (!WORKER_URL) { status.className='notice notice-warn'; status.hidden=false; status.textContent='Transcription requires a Cloudflare Worker. See setup docs.'; return; }
+    const data = await transcribeFile(file);
+    const c = segsToCues(data.segments || []);
+    if (c.length) {
+      // Put result into the captions textarea as VTT-like text
+      tabCaptions('manual');
+      $('c').value = c.map((q,i)=>`${i+1}\n${q.at},000 --> ${q.at},999\n${q.text}`).join('\n\n');
+      status.className='notice notice-info';
+      status.innerHTML=`✅ Transcribed ${c.length} caption segments. <strong>Run check</strong> to analyse.`;
+    } else if (data.text) {
+      tabCaptions('manual');
+      $('c').value = data.text;
+      status.className='notice notice-warn';
+      status.innerHTML='⚠ Transcribed without timestamps — clickable timestamp links will not be available.';
+    } else {
+      status.className='notice notice-warn';
+      status.textContent='No transcript returned. Check that the tab audio was shared.';
+    }
+    status.hidden = false;
+  } catch(e) {
+    status.hidden=false;
+    status.className='notice notice-warn';
+    status.textContent=e.message;
+  }
+};
 
 /* ── Public URL row management ───────────────────────────── */
 function makeUrlRow() {
