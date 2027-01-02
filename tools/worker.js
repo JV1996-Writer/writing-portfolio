@@ -1,25 +1,26 @@
 /**
- * Stale Step Finder — Cloudflare Worker
+ * Stale Step Finder — Cloudflare Worker v2
  *
- * Handles two actions:
- *   ?action=transcript&videoId=XXXXXXXXXXX  — fetch YouTube captions via InnerTube API
- *   ?action=proxy&url=https://...           — CORS proxy for public URLs (max 2 MB)
+ * Actions:
+ *   GET  ?action=transcript&videoId=XXXXXXXXXXX  — fetch YouTube captions via InnerTube
+ *   GET  ?action=proxy&url=https://...           — CORS proxy for public URLs (max 2 MB)
+ *   POST ?action=transcribe                      — Whisper AI transcription (audio/video file, max 25 MB)
+ *   POST ?action=ai-check                        — Llama 3 semantic doc-vs-captions comparison
  *
  * Deploy:
- *   1. Install Wrangler: npm install -g wrangler
- *   2. wrangler login
- *   3. wrangler deploy worker.js --name stale-step-finder
+ *   wrangler deploy   (reads wrangler.toml at repo root)
  *
- * Free tier: 100,000 requests / day — enough for personal portfolio use.
+ * Bindings required:
+ *   AI — Workers AI binding (configured in wrangler.toml via [ai])
+ *
+ * Free tier:
+ *   100,000 requests / day (Workers)
+ *   10,000 neurons / day  (Workers AI — ~2–5 full AI checks)
  *
  * Security:
- *   Requests are restricted to origins in ALLOWED_ORIGINS below.
- *   This prevents casual abuse of the proxy by third parties who find
- *   the Worker URL in the tool's source code. The Referer header can be
- *   spoofed in server-to-server calls, so this is not a hard security
- *   boundary — it raises the bar for casual/automated misuse rather than
- *   blocking a determined attacker. The SSRF protection in handleProxy
- *   is the actual hard limit on what the proxy can reach.
+ *   Requests are restricted to origins in ALLOWED_ORIGINS.
+ *   SSRF protection blocks private IPs and cloud metadata endpoints.
+ *   The AI binding key never leaves Cloudflare infrastructure.
  */
 
 const ALLOWED_ORIGINS = [
@@ -29,19 +30,14 @@ const ALLOWED_ORIGINS = [
 ];
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     const referer = request.headers.get('Referer') || '';
 
-    // Allow preflight from any origin so the browser CORS handshake works,
-    // then validate the actual request below.
     if (request.method === 'OPTIONS') {
       return corsOk('', 204);
     }
 
-    // Check that the request comes from the portfolio domain or localhost.
-    // We check both Origin (set by browsers on cross-origin XHR/fetch) and
-    // Referer (fallback for environments that don't send Origin).
     const allowed = ALLOWED_ORIGINS.some(o => origin.startsWith(o) || referer.startsWith(o));
     if (!allowed) {
       return corsJson({ error: 'Requests are only accepted from the Stale Step Finder portfolio tool.' }, 403);
@@ -57,7 +53,13 @@ export default {
       if (action === 'proxy') {
         return await handleProxy(url.searchParams.get('url') || '');
       }
-      return corsJson({ error: 'Unknown action. Use ?action=transcript or ?action=proxy.' }, 400);
+      if (action === 'transcribe') {
+        return await handleTranscribe(request, env);
+      }
+      if (action === 'ai-check') {
+        return await handleAiCheck(request, env);
+      }
+      return corsJson({ error: 'Unknown action. Use transcript, proxy, transcribe, or ai-check.' }, 400);
     } catch (e) {
       return corsJson({ error: e.message }, 500);
     }
@@ -70,8 +72,6 @@ async function handleTranscript(videoId) {
     return corsJson({ error: 'Invalid video ID.' }, 400);
   }
 
-  // Fetch the video page directly — more reliable than the InnerTube API
-  // which blocks unauthenticated requests for many videos.
   const pageRes = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -86,18 +86,13 @@ async function handleTranscript(videoId) {
 
   const html = await pageRes.text();
 
-  // Carry cookies from the page response into the caption fetch —
-  // YouTube session cookies (YSC, VISITOR_INFO1_LIVE) are required.
   const setCookies = pageRes.headers.getSetCookie?.() ?? [];
-  const cookieHeader = setCookies
-    .map(c => c.split(';')[0])   // keep only name=value, drop Secure/SameSite etc.
-    .join('; ');
+  const cookieHeader = setCookies.map(c => c.split(';')[0]).join('; ');
 
-  // Extract ytInitialPlayerResponse using balanced-brace parsing
   const marker = 'ytInitialPlayerResponse = ';
   const markerIdx = html.indexOf(marker);
   if (markerIdx === -1) {
-    throw new Error('Could not parse the YouTube page. Try again or upload a .srt file instead.');
+    throw new Error('Could not parse the YouTube page. Try again or upload a caption file instead.');
   }
 
   const start = html.indexOf('{', markerIdx);
@@ -119,7 +114,6 @@ async function handleTranscript(videoId) {
     throw new Error('No captions found for this video. The video may not have captions enabled.');
   }
 
-  // Prefer English, fall back to first available
   const track = tracks.find(t => t.languageCode === 'en') ||
                 tracks.find(t => t.languageCode?.startsWith('en')) ||
                 tracks[0];
@@ -139,11 +133,7 @@ async function handleTranscript(videoId) {
     throw new Error('This video\'s captions are not accessible server-side. YouTube restricts auto-generated captions to browser clients. Use the Manual tab: on the YouTube video page, click "…" → "Show transcript", copy the text, and paste it in.');
   }
 
-  return corsJson({
-    vtt,
-    lang: track.languageCode,
-    name: track.name?.simpleText || track.languageCode
-  }, 200);
+  return corsJson({ vtt, lang: track.languageCode, name: track.name?.simpleText || track.languageCode }, 200);
 }
 
 /* ── CORS proxy ──────────────────────────────────────────── */
@@ -154,12 +144,10 @@ async function handleProxy(targetUrl) {
   try { parsed = new URL(targetUrl); }
   catch { return corsJson({ error: 'Invalid URL.' }, 400); }
 
-  // Only allow http/https
   if (!['http:', 'https:'].includes(parsed.protocol)) {
     return corsJson({ error: 'Only http and https URLs are allowed.' }, 403);
   }
 
-  // SSRF protection — block private / loopback addresses
   const host = parsed.hostname.toLowerCase();
   const blocked = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '169.254.169.254', 'metadata.google.internal'];
   const privateRange = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|fd[0-9a-f]{2}:)/;
@@ -169,15 +157,18 @@ async function handleProxy(targetUrl) {
 
   const upstream = await fetch(targetUrl, {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; StaleStepFinder/1.0; +https://jv1996-writer.github.io/writing-portfolio/)',
+      'User-Agent': 'Mozilla/5.0 (compatible; StaleStepFinder/2.0; +https://jv1996-writer.github.io/writing-portfolio/)',
       'Accept': 'text/html,text/plain,text/markdown,*/*',
       'Accept-Language': 'en-US,en;q=0.9'
     },
     redirect: 'follow',
-    cf: { cacheTtl: 300 } // 5-minute Cloudflare edge cache
+    cf: { cacheTtl: 300 }
   });
 
-  // Stream with a 2 MB hard cap
+  if (!upstream.ok) {
+    throw new Error(`Could not fetch that URL — the server returned ${upstream.status}. Check that the URL is correct and publicly accessible.`);
+  }
+
   const MAX_BYTES = 2 * 1024 * 1024;
   const reader = upstream.body.getReader();
   const chunks = [];
@@ -208,6 +199,104 @@ async function handleProxy(targetUrl) {
   });
 }
 
+/* ── Whisper transcription ───────────────────────────────── */
+async function handleTranscribe(request, env) {
+  if (!env?.AI) return corsJson({ error: 'AI binding not configured on this Worker.' }, 500);
+
+  let file;
+  try {
+    const form = await request.formData();
+    file = form.get('file');
+  } catch {
+    return corsJson({ error: 'Expected multipart/form-data with a "file" field.' }, 400);
+  }
+
+  if (!file) return corsJson({ error: 'No file provided.' }, 400);
+
+  const MAX = 25 * 1024 * 1024;
+  if (file.size > MAX) {
+    return corsJson({ error: `File is ${(file.size / 1024 / 1024).toFixed(1)} MB. Maximum is 25 MB. Use the "Record from tab" option for longer recordings.` }, 413);
+  }
+
+  const buffer = await file.arrayBuffer();
+
+  const result = await env.AI.run('@cf/openai/whisper', {
+    audio: [...new Uint8Array(buffer)],
+  });
+
+  return corsJson({
+    text: result.text || '',
+    segments: result.segments || [],
+  }, 200);
+}
+
+/* ── AI semantic check (Llama 3) ─────────────────────────── */
+async function handleAiCheck(request, env) {
+  if (!env?.AI) return corsJson({ error: 'AI binding not configured on this Worker.' }, 500);
+
+  let body;
+  try { body = await request.json(); }
+  catch { return corsJson({ error: 'Expected a JSON body.' }, 400); }
+
+  const { captions, docText, docName } = body;
+  if (!captions || !docText) {
+    return corsJson({ error: 'Both captions and docText are required.' }, 400);
+  }
+
+  // Truncate to stay within the context window
+  const cap = captions.slice(0, 4000);
+  const doc = docText.slice(0, 3000);
+
+  const userPrompt = `You are an eLearning content auditor. Find every timestamp in the video transcript where the narrator describes a step, feature name, button label, or navigation path that no longer matches the current documentation.
+
+CURRENT DOCUMENTATION (${docName || 'doc'}):
+---
+${doc}
+---
+
+VIDEO TRANSCRIPT (timestamped lines):
+---
+${cap}
+---
+
+Identify timestamps where what the narrator says conflicts with, is missing from, or has been renamed in the current documentation. Look for:
+- Feature names or button labels that changed
+- Navigation paths or menu structures that changed
+- Steps that were removed, reordered, or renamed
+- Any instruction that would lead a user to the wrong place today
+
+Return a JSON array. Each item must have exactly these keys:
+- "timestamp" — string, e.g. "00:02:15" (use the timestamp from the transcript line, or "unknown" if not available)
+- "caption_text" — string, the exact caption line containing the issue
+- "stale_element" — string, the outdated name, label, or instruction
+- "current_equivalent" — string, what the current docs say instead, or "removed" if no equivalent exists
+- "explanation" — string, one sentence explaining why this step is stale
+- "confidence" — string, one of: "high", "medium", "low"
+
+Return ONLY the JSON array with no other text, no markdown fences, no explanation. If nothing is stale, return [].`;
+
+  const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    messages: [
+      { role: 'system', content: 'You are a precise documentation auditor. Return only valid JSON arrays with no markdown and no surrounding text.' },
+      { role: 'user', content: userPrompt }
+    ],
+    max_tokens: 2048,
+    temperature: 0.1,
+  });
+
+  let findings = [];
+  try {
+    const raw = (result.response || '').trim();
+    const match = raw.match(/\[[\s\S]*\]/);
+    findings = JSON.parse(match ? match[0] : raw);
+    if (!Array.isArray(findings)) findings = [];
+  } catch {
+    findings = [];
+  }
+
+  return corsJson({ findings, docName: docName || '' }, 200);
+}
+
 /* ── Shared helpers ──────────────────────────────────────── */
 function corsJson(obj, status) {
   return new Response(JSON.stringify(obj), {
@@ -215,8 +304,8 @@ function corsJson(obj, status) {
     headers: {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     }
   });
 }
@@ -226,8 +315,8 @@ function corsOk(body, status) {
     status,
     headers: {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     }
   });
 }
